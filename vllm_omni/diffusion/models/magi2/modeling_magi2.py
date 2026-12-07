@@ -913,7 +913,7 @@ class Magi2PreviewTransformer(nn.Module):
         if missing:
             raise ValueError(f"MAGI-2 preview checkpoint is missing {len(missing)} weights: {sorted(missing)[:8]}")
         for layer in self.block.layers:
-            if layer.mhc_norm.num_modality == 1 and layer.mhc_norm.weight.dtype == torch.bfloat16:
+            if layer.mhc_norm.num_modality == 1:
                 layer._sync_phi_scaled(force=True)
         return loaded
 
