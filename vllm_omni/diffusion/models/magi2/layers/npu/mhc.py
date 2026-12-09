@@ -24,6 +24,8 @@ from ...common_layers import MHCTensorTuple
 from ..native.mhc import MHCHandler as NativeMHCHandler
 from .swiglu7 import is_contiguous_nd, triton_ascend_ready
 
+_SINKHORN_DUMP_COUNT = 0
+
 
 @triton.jit
 def _mhc_post_residual_npu_kernel(
@@ -356,6 +358,19 @@ def try_mhc_sinkhorn(
     failure_key = _mhc_kernel_key(gated, "magi2_npu_op_mhc_sinkhorn")
     if failure_key in _FAILED_MHC_KERNELS:
         return None
+
+    # Temporary calibration hook: dump real sinkhorn inputs for offline
+    # op-vs-native comparison. Enabled only via MAGI2_DUMP_SINKHORN_DIR.
+    dump_dir = os.environ.get("MAGI2_DUMP_SINKHORN_DIR")
+    if dump_dir:
+        global _SINKHORN_DUMP_COUNT
+        if _SINKHORN_DUMP_COUNT < int(os.environ.get("MAGI2_DUMP_SINKHORN_MAX", "64")):
+            os.makedirs(dump_dir, exist_ok=True)
+            torch.save(
+                gated.detach().clone(),
+                os.path.join(dump_dir, f"gated_{os.getpid()}_{_SINKHORN_DUMP_COUNT:04d}.pt"),
+            )
+            _SINKHORN_DUMP_COUNT += 1
 
     try:
         return torch_npu.npu_mhc_sinkhorn(
