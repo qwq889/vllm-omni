@@ -17,6 +17,7 @@ from vllm_omni.diffusion.layers.mhc import (
     _is_mhc_oom_error,
     _mhc_kernel_key,
     _mhc_mix_tile,
+    sinkhorn_knopp,
 )
 
 from ...common_layers import MHCTensorTuple
@@ -269,6 +270,188 @@ def try_mhc_post_op(
         return None
 
 
+@triton.jit
+def _mhc_gate_npu_kernel(
+    post_ptr,
+    residual_ptr,
+    alpha_post_ptr,
+    bias_post_ptr,
+    alpha_residual_ptr,
+    bias_residual_ptr,
+    post_out_ptr,
+    gated_out_ptr,
+    tokens,
+    post_stride,
+    residual_stride,
+    scale,
+    BLOCK_T: tl.constexpr,
+):
+    """Fuse the mHC gating stage: post coefficients + gated residual matrix (FP32)."""
+    token = tl.program_id(0).to(tl.int64) * BLOCK_T + tl.arange(0, BLOCK_T)
+    valid = token < tokens
+    stream = tl.arange(0, 4)
+    matrix_offset = stream[:, None] * 4 + stream[None, :]
+
+    post = tl.load(post_ptr + token[:, None] * post_stride + stream[None, :], mask=valid[:, None], other=0)
+    alpha_post = tl.load(alpha_post_ptr)
+    bias_post = tl.load(bias_post_ptr + stream)
+    post = 2.0 * tl.sigmoid(alpha_post * scale * post + bias_post[None, :])
+
+    matrix = tl.load(
+        residual_ptr + token[:, None, None] * residual_stride + matrix_offset[None, :, :],
+        mask=valid[:, None, None],
+        other=0,
+    )
+    alpha_residual = tl.load(alpha_residual_ptr)
+    bias_residual = tl.load(bias_residual_ptr + matrix_offset)
+    gated = alpha_residual * scale * matrix + bias_residual[None, :, :]
+
+    tl.store(post_out_ptr + token[:, None] * 4 + stream[None, :], post, mask=valid[:, None])
+    tl.store(gated_out_ptr + token[:, None, None] * 16 + matrix_offset[None, :, :], gated, mask=valid[:, None, None])
+
+
+def _post_residual_shapes_ok(post_logits, residual_logits, alpha_post, bias_post, alpha_residual, bias_residual) -> bool:
+    """Shape/stride guards shared by the split post-residual paths."""
+    return (
+        post_logits.ndim == 2
+        and post_logits.shape[1] == 4
+        and post_logits.shape[0] > 0
+        and post_logits.stride(1) == 1
+        and residual_logits.shape == (post_logits.shape[0], 4, 4)
+        and residual_logits.stride()[1:] == (4, 1)
+        and alpha_post.numel() == 1
+        and alpha_residual.numel() == 1
+        and bias_post.shape == (4,)
+        and bias_residual.shape == (4, 4)
+        and bias_post.is_contiguous()
+        and bias_residual.is_contiguous()
+    )
+
+
+def try_mhc_sinkhorn(
+    gated: torch.Tensor,
+    *,
+    iterations: int,
+    epsilon: float,
+) -> torch.Tensor | None:
+    """Run the Sinkhorn projection through ``torch_npu.npu_mhc_sinkhorn``.
+
+    The op consumes FP32 gated logits ``[T, 4, 4]`` and applies ``exp(x - amax)``
+    plus row/column normalization internally, matching ``sinkhorn_knopp``.
+    """
+    if (
+        gated.device.type != "npu"
+        or torch.compiler.is_compiling()
+        or torch.is_autocast_enabled(gated.device.type)
+        or (torch.is_grad_enabled() and gated.requires_grad)
+        or gated.dtype != torch.float32
+        or gated.ndim != 3
+        or gated.shape[1:] != (4, 4)
+        or gated.shape[0] == 0
+        or not 1 <= iterations <= 100
+        or not is_contiguous_nd(gated)
+    ):
+        return None
+
+    failure_key = _mhc_kernel_key(gated, "magi2_npu_op_mhc_sinkhorn")
+    if failure_key in _FAILED_MHC_KERNELS:
+        return None
+
+    try:
+        return torch_npu.npu_mhc_sinkhorn(
+            gated,
+            eps=float(epsilon),
+            num_iters=int(iterations),
+            out_flag=0,
+        )[0]
+    except Exception as error:
+        if _is_mhc_oom_error(error):
+            raise
+        _cache_mhc_kernel_failure(failure_key, error)
+        return None
+
+
+def try_mhc_post_residual_split(
+    post: MHCTensorTuple,
+    residual: MHCTensorTuple,
+    *,
+    scale: float,
+    iterations: int,
+    epsilon: float,
+    out_dtype: torch.dtype,
+    gate_fused: bool,
+    sinkhorn_op: bool,
+) -> tuple[torch.Tensor, torch.Tensor] | None:
+    """Two-stage post-residual: fused-or-eager gating, then eager-or-op Sinkhorn.
+
+    Controlled by ``MAGI2_MHC_GATE_IMPL`` (``eager``|``fused``) and
+    ``MAGI2_MHC_SINKHORN_IMPL`` (``native``|``op``). Each stage falls back to its
+    eager equivalent when its accelerated path is unavailable, so this never
+    hard-fails; it returns ``None`` only when the tensors are ineligible.
+    """
+    alpha_post, bias_post, post_logits = post
+    alpha_residual, bias_residual, residual_logits = residual
+    device = post_logits.device
+    tensors = (post_logits, residual_logits, alpha_post, bias_post, alpha_residual, bias_residual)
+
+    if (
+        device.type != "npu"
+        or torch.compiler.is_compiling()
+        or torch.is_autocast_enabled(device.type)
+        or (torch.is_grad_enabled() and any(t.requires_grad for t in tensors))
+        or post_logits.dtype not in (torch.bfloat16, torch.float16, torch.float32)
+        or any(t.dtype != post_logits.dtype for t in tensors)
+        or not _post_residual_shapes_ok(post_logits, residual_logits, alpha_post, bias_post, alpha_residual, bias_residual)
+    ):
+        return None
+
+    tokens = post_logits.shape[0]
+    post = None
+    gated = None
+
+    # Stage 1: gating.
+    if gate_fused and triton_ascend_ready() and all(is_contiguous_nd(t) for t in tensors):
+        failure_key = _mhc_kernel_key(post_logits, "magi2_ascend_mhc_gate")
+        if failure_key not in _FAILED_MHC_KERNELS:
+            post_out = torch.empty((tokens, 4), dtype=torch.float32, device=device)
+            gated_out = torch.empty((tokens, 4, 4), dtype=torch.float32, device=device)
+            block_tokens = 32
+            try:
+                _mhc_gate_npu_kernel[(triton.cdiv(tokens, block_tokens), 1, 1)](
+                    post_logits,
+                    residual_logits,
+                    alpha_post,
+                    bias_post,
+                    alpha_residual,
+                    bias_residual,
+                    post_out,
+                    gated_out,
+                    tokens,
+                    post_logits.stride(0),
+                    residual_logits.stride(0),
+                    scale,
+                    BLOCK_T=block_tokens,
+                    enable_fp_fusion=False,
+                )
+                post = post_out
+                gated = gated_out
+            except Exception as error:
+                if _is_mhc_oom_error(error):
+                    raise
+                _cache_mhc_kernel_failure(failure_key, error)
+    if gated is None:
+        # Eager gate, verbatim from MHCPostResidual.forward_native.
+        post = 2.0 * torch.sigmoid(alpha_post * scale * post_logits + bias_post.unsqueeze(0))
+        gated = alpha_residual * scale * residual_logits.float() + bias_residual.unsqueeze(0).float()
+
+    # Stage 2: Sinkhorn projection.
+    if sinkhorn_op:
+        residual = try_mhc_sinkhorn(gated, iterations=iterations, epsilon=epsilon)
+        if residual is not None:
+            return post.to(out_dtype), residual.to(out_dtype)
+    return post.to(out_dtype), sinkhorn_knopp(gated, iterations, epsilon).to(out_dtype)
+
+
 class MHCHandler(NativeMHCHandler):
     """Dispatch MAGI-2 PostResidual and Mix to opt-in Ascend kernels or torch_npu mHC ops."""
 
@@ -279,20 +462,34 @@ class MHCHandler(NativeMHCHandler):
         *,
         out_dtype: torch.dtype,
     ) -> tuple[torch.Tensor, torch.Tensor]:
-        if (
-            not torch.compiler.is_compiling()
-            and os.environ.get("MAGI2_FUSED_MHC_POST_RESIDUAL", "0").lower() in ("1", "true")
-        ):
-            output = try_mhc_post_residual(
-                post,
-                residual,
-                scale=self.matmul_scale,
-                iterations=self.sinkhorn_iterations,
-                epsilon=self.sinkhorn_epsilon,
-                out_dtype=out_dtype,
-            )
-            if output is not None:
-                return output
+        if not torch.compiler.is_compiling():
+            if os.environ.get("MAGI2_FUSED_MHC_POST_RESIDUAL", "0").lower() in ("1", "true"):
+                output = try_mhc_post_residual(
+                    post,
+                    residual,
+                    scale=self.matmul_scale,
+                    iterations=self.sinkhorn_iterations,
+                    epsilon=self.sinkhorn_epsilon,
+                    out_dtype=out_dtype,
+                )
+                if output is not None:
+                    return output
+            # Two-stage split: fused-or-eager gating, then eager-or-op Sinkhorn.
+            gate_impl = os.environ.get("MAGI2_MHC_GATE_IMPL", "eager").strip().lower()
+            sinkhorn_impl = os.environ.get("MAGI2_MHC_SINKHORN_IMPL", "native").strip().lower()
+            if gate_impl != "eager" or sinkhorn_impl in ("op", "npu", "npu_op"):
+                output = try_mhc_post_residual_split(
+                    post,
+                    residual,
+                    scale=self.matmul_scale,
+                    iterations=self.sinkhorn_iterations,
+                    epsilon=self.sinkhorn_epsilon,
+                    out_dtype=out_dtype,
+                    gate_fused=gate_impl == "fused",
+                    sinkhorn_op=sinkhorn_impl in ("op", "npu", "npu_op"),
+                )
+                if output is not None:
+                    return output
         return super().compute_post_residual(post, residual, out_dtype=out_dtype)
 
 
