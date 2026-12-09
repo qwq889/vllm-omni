@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM-Omni project
 
-"""MAGI-2-specific Ascend RMSNorm and RoPE layout adapters."""
+"""MAGI-2-specific Ascend RMSNorm, RoPE and mHC kernels."""
 
 import pytest
 import torch
@@ -14,6 +14,7 @@ from vllm_omni.diffusion.models.magi2.layers.native.normalization import (
     MultiModalityRMSNorm as NativeMultiModalityRMSNorm,
 )
 from vllm_omni.diffusion.models.magi2.layers.native.rope import apply_rotary_emb as native_apply_rotary_emb
+from vllm_omni.diffusion.models.magi2.layers.npu import mhc as npu_mhc
 from vllm_omni.diffusion.models.magi2.layers.npu import normalization as npu_normalization
 from vllm_omni.diffusion.models.magi2.layers.npu import rope as npu_rope
 from vllm_omni.platforms import current_omni_platform
@@ -192,3 +193,76 @@ def test_npu_rope_cpu_inputs_use_native(mocker, interleaved):
     provider.assert_not_called()
     fallback.assert_called_once()
     torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+
+
+@hardware_test(res={"npu": "A5"}, num_cards=1)
+@pytest.mark.skipif(not current_omni_platform.is_npu(), reason="requires NPU")
+@pytest.mark.parametrize("out_dtype", [torch.float32, torch.bfloat16])
+def test_real_npu_mhc_post_residual_matches_native(monkeypatch, mocker, npu_runtime, out_dtype):
+    if not npu_mhc.triton_ascend_ready():
+        pytest.skip("requires Triton Ascend")
+
+    tokens = 37  # Exercise a partial token tile and strided views from the same projection.
+    rng = torch.Generator().manual_seed(17)
+    projection = torch.randn(tokens, 24, generator=rng)
+    projection[-1, -1] = float("nan")
+    _, post_logits, residual_logits = projection.to("npu").split((4, 4, 16), dim=-1)
+    bias_post = torch.randn(4, generator=rng).to("npu")
+    bias_residual = torch.randn(4, 4, generator=rng).to("npu")
+    post = (torch.tensor([0.5], device="npu"), bias_post, post_logits)
+    residual = (torch.tensor([0.75], device="npu"), bias_residual, residual_logits.view(tokens, 4, 4))
+    handler = npu_mhc.MHCHandler(4, 3072)
+    fused = mocker.spy(npu_mhc, "try_mhc_post_residual")
+
+    with torch.inference_mode():
+        monkeypatch.setenv("MAGI2_FUSED_MHC_POST_RESIDUAL", "0")
+        reference = handler.compute_post_residual(post, residual, out_dtype=out_dtype)
+        fused.assert_not_called()
+
+        monkeypatch.setenv("MAGI2_FUSED_MHC_POST_RESIDUAL", "1")
+        actual = handler.compute_post_residual(post, residual, out_dtype=out_dtype)
+        fused.assert_called_once()
+        assert fused.spy_return is not None
+
+    for result, expected in zip(actual, reference, strict=True):
+        torch.testing.assert_close(result, expected, equal_nan=True)
+
+
+@hardware_test(res={"npu": "A5"}, num_cards=1)
+@pytest.mark.skipif(not current_omni_platform.is_npu(), reason="requires NPU")
+@pytest.mark.parametrize("dtype", [torch.float32, torch.bfloat16])
+def test_real_npu_mhc_mix_matches_native(monkeypatch, mocker, npu_runtime, dtype):
+    if not npu_mhc.triton_ascend_ready():
+        pytest.skip("requires Triton Ascend")
+
+    # Exercise masked channels and a second tile on some programs.
+    tokens, hidden = 259, 528
+    rng = torch.Generator().manual_seed(23)
+    streams = torch.randn(tokens, 4, hidden, generator=rng, dtype=dtype)
+    branch = torch.randn(tokens, hidden, generator=rng, dtype=dtype)
+    post = torch.randn(tokens, 4, generator=rng, dtype=dtype)
+    residual = torch.randn(tokens, 4, 4, generator=rng, dtype=dtype)
+    if dtype == torch.bfloat16:
+        # After BF16 rounding, the two terms for token 0 cancel exactly.
+        # Adding the two FP32 terms before rounding instead leaves a nonzero output.
+        streams[0].fill_(-1.015625)
+        branch[0].fill_(1.0078125)
+        post[0].fill_(1.0078125)
+        residual[0] = torch.eye(4, dtype=dtype)
+
+    inputs = tuple(t.to("npu") for t in (streams, branch, post, residual))
+    handler = npu_mhc.MHCHandler(4, hidden)
+    fused = mocker.spy(npu_mhc, "try_mhc_mix")
+    with torch.inference_mode():
+        monkeypatch.delenv("MAGI2_FUSED_MHC_MIX", raising=False)
+        expected = handler.hyper_connect(*inputs)
+        fused.assert_not_called()
+
+        monkeypatch.setenv("MAGI2_FUSED_MHC_MIX", "1")
+        actual = handler.hyper_connect(*inputs)
+        fused.assert_called_once()
+        assert fused.spy_return is actual
+
+    torch.testing.assert_close(actual, expected)
+    if dtype == torch.bfloat16:
+        torch.testing.assert_close(actual[0], torch.zeros_like(actual[0]), rtol=0, atol=0)

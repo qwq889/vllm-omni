@@ -55,7 +55,11 @@ def _requires_contiguous_kv_cache(layer: nn.Module | None, vllm_config: VllmConf
 def apply_contiguous_kv_patch() -> None:
     from vllm_ascend.attention import utils
 
-    utils.requires_contiguous_pa_kv_cache.__code__ = _requires_contiguous_kv_cache.__code__
+    # vllm-ascend 0.23.x does not ship requires_contiguous_pa_kv_cache; the
+    # padded-page default there already matches the unpadded layout this patch
+    # preserves, so only patch when the symbol is present.
+    if hasattr(utils, "requires_contiguous_pa_kv_cache"):
+        utils.requires_contiguous_pa_kv_cache.__code__ = _requires_contiguous_kv_cache.__code__
 
 
 class NPUOmniPlatform(OmniPlatform, NPUPlatform):

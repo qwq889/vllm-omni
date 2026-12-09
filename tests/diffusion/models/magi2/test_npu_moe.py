@@ -13,9 +13,12 @@ from tests.helpers.mark import hardware_test
 from vllm_omni.diffusion.models.magi2.layers.native.mh_moe import (
     Magi2MultiHeadMoEConfig,
     global_sort_routes,
+    swiglu7_pair as native_swiglu7_pair,
     torch_mh_moe_forward,
 )
 from vllm_omni.diffusion.models.magi2.layers.npu import mh_moe as npu_moe
+from vllm_omni.diffusion.models.magi2.layers.npu.grouped_swiglu7 import try_grouped_gate_up_swiglu7
+from vllm_omni.diffusion.models.magi2.layers.npu.swiglu7 import swiglu7_pair, triton_ascend_ready
 from vllm_omni.diffusion.models.magi2.parallel import Magi2ParallelGroup
 from vllm_omni.platforms import current_omni_platform
 
@@ -123,6 +126,52 @@ def test_npu_local_forward_uses_real_routing_and_grouped_matmuls(npu_device, moc
     assert actual.shape == x.shape
     assert actual.dtype == torch.bfloat16
     assert torch.isfinite(actual).all()
+
+
+@hardware_test(res={"npu": "A5"}, num_cards=1)
+@pytest.mark.skipif(not current_omni_platform.is_npu(), reason="requires NPU")
+def test_npu_swiglu7_pairs_match_native(npu_device, monkeypatch):
+    if not triton_ascend_ready():
+        pytest.skip("requires Triton-Ascend")
+    monkeypatch.setenv("MAGI2_FUSED_SWIGLU", "1")
+    gate = torch.randn(2051, dtype=torch.bfloat16)
+    up = torch.randn_like(gate)
+    gate[:5] = torch.tensor([7.5, -8.0, float("nan"), float("-inf"), float("inf")])
+    up[:5] = torch.tensor([-8.0, 8.0, 1.0, 1.0, float("nan")])
+    expected = native_swiglu7_pair(gate, up)
+    gate, up = gate.to(npu_device), up.to(npu_device)
+    actual = swiglu7_pair(gate, up, reuse_gate=True)
+    assert actual is gate
+    torch.testing.assert_close(actual.cpu(), expected, rtol=8e-3, atol=1e-4, equal_nan=True)
+
+
+@hardware_test(res={"npu": "A5"}, num_cards=1)
+@pytest.mark.skipif(not current_omni_platform.is_npu(), reason="requires NPU")
+@pytest.mark.parametrize(("head_dim", "intermediate"), [(64, 96), (256, 1280)], ids=["tail-width", "preview-width"])
+def test_npu_grouped_gate_up_swiglu7_matches_native(npu_device, monkeypatch, head_dim, intermediate):
+    if not triton_ascend_ready():
+        pytest.skip("requires Triton-Ascend")
+    monkeypatch.setenv("MAGI2_FUSED_GATE_UP_GMM", "1")
+    sizes = (0, 3, 0, 129, 1, 64, 0, 2)
+    generator = torch.Generator().manual_seed(361)
+    x = (0.2 * torch.randn(sum(sizes), head_dim, generator=generator)).bfloat16()
+    shape = (len(sizes), head_dim, intermediate)
+    w_gate = (0.2 * torch.randn(shape, generator=generator)).bfloat16()
+    w_up = (0.2 * torch.randn(shape, generator=generator)).bfloat16()
+    group_ends = torch.tensor(sizes, dtype=torch.int64).cumsum(0)
+    expected = torch.cat(
+        [
+            native_swiglu7_pair((tokens.float() @ gate.float()).bfloat16(), (tokens.float() @ up.float()).bfloat16())
+            for tokens, gate, up in zip(x.split(sizes), w_gate, w_up, strict=True)
+            if tokens.shape[0] > 0
+        ]
+    )
+    actual = try_grouped_gate_up_swiglu7(
+        x.to(npu_device), w_gate.to(npu_device), w_up.to(npu_device), group_ends.to(npu_device)
+    )
+    assert actual is not None
+    assert actual.dtype == torch.bfloat16
+    torch.testing.assert_close(actual.cpu(), expected, rtol=2e-2, atol=1e-2)
 
 
 @pytest.mark.cpu

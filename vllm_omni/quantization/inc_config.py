@@ -11,7 +11,11 @@ from typing import TYPE_CHECKING, Any
 import regex as re
 import torch
 from vllm.model_executor.layers.quantization.inc import INCConfig
-from vllm.model_executor.layers.quantization.inc.inc_linear import INCLinearMethod
+
+try:
+    from vllm.model_executor.layers.quantization.inc.inc_linear import INCLinearMethod
+except ImportError:  # vllm < 0.34: single-module INC implementation
+    INCLinearMethod = None
 from vllm.model_executor.models.utils import WeightsMapper
 
 if TYPE_CHECKING:
@@ -125,7 +129,7 @@ class OmniINCConfig(INCConfig):
 
         # AutoRound MXFP8/MXFP4: vLLM's method, wrapped for diffusion's 3-D activations.
         method = super().get_quant_method(layer, prefix)
-        if self.is_mxfp and isinstance(method, INCLinearMethod):
+        if self.is_mxfp and INCLinearMethod is not None and isinstance(method, INCLinearMethod):
             return _MXFlattenedLinearMethod(method.scheme)
         return method
 
@@ -231,7 +235,7 @@ class OmniINCConfig(INCConfig):
 # ---------------------------------------------------------------------------
 
 
-class _MXFlattenedLinearMethod(INCLinearMethod):
+class _MXFlattenedLinearMethod(INCLinearMethod if INCLinearMethod is not None else object):
     """vLLM's INC MX linear method with diffusion activations flattened to 2-D.
 
     The MX GEMMs behind the INC MXFP4/MXFP8 schemes (``fp4_gemm`` / ``fp8_gemm``
@@ -244,11 +248,14 @@ class _MXFlattenedLinearMethod(INCLinearMethod):
         if getattr(layer, "_already_called_process_weights_after_loading", False):
             return
         if not hasattr(layer, "weight_packed") and hasattr(layer, "weight"):
-            from vllm.model_executor.layers.quantization.inc.schemes.inc_mxfp4_linear import (
-                INCMxfp4LinearMethod,
-            )
+            try:
+                from vllm.model_executor.layers.quantization.inc.schemes.inc_mxfp4_linear import (
+                    INCMxfp4LinearMethod,
+                )
+            except ImportError:  # vllm < 0.34
+                INCMxfp4LinearMethod = None
 
-            if isinstance(self.scheme, INCMxfp4LinearMethod):
+            if INCMxfp4LinearMethod is not None and isinstance(self.scheme, INCMxfp4LinearMethod):
                 # INCMxfp4LinearMethod destructively replaces weight_packed with
                 # weight. A second finalize (generic post-load plus an explicit
                 # repack) would otherwise raise AttributeError.

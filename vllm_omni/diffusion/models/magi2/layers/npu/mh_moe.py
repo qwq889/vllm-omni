@@ -12,7 +12,8 @@ import torch_npu
 from ..native.mh_moe import (
     Magi2MultiHeadMoE as NativeMagi2MultiHeadMoE,
 )
-from ..native.mh_moe import swiglu7_pair
+from .grouped_swiglu7 import try_grouped_gate_up_swiglu7
+from .swiglu7 import swiglu7_pair
 
 
 def npu_mh_moe_forward(
@@ -65,23 +66,18 @@ def npu_mh_moe_forward(
         row_idx_type=0,
     )
     sorted_hidden, expanded_row_idx, expert_tokens = routed[:3]
+    group_ends = expert_tokens.to(torch.int64)
     grouped_kwargs = {
         "split_item": 2,
         "group_list_type": 0,
         "group_type": 0,
-        "group_list": expert_tokens.to(torch.int64),
+        "group_list": group_ends,
     }
-    gate = torch_npu.npu_grouped_matmul(
-        x=[sorted_hidden],
-        weight=[w_gate],
-        **grouped_kwargs,
-    )[0]
-    up = torch_npu.npu_grouped_matmul(
-        x=[sorted_hidden],
-        weight=[w_up],
-        **grouped_kwargs,
-    )[0]
-    hidden = swiglu7_pair(gate, up)
+    hidden = try_grouped_gate_up_swiglu7(sorted_hidden, w_gate, w_up, group_ends)
+    if hidden is None:
+        gate = torch_npu.npu_grouped_matmul(x=[sorted_hidden], weight=[w_gate], **grouped_kwargs)[0]
+        up = torch_npu.npu_grouped_matmul(x=[sorted_hidden], weight=[w_up], **grouped_kwargs)[0]
+        hidden = swiglu7_pair(gate, up, reuse_gate=True)
     sorted_output = torch_npu.npu_grouped_matmul(
         x=[hidden],
         weight=[w_down],

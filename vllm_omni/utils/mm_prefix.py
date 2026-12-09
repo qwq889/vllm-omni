@@ -24,7 +24,10 @@ _RUNNER_MODULES = (
 def apply_img2img_mm_prefix_patch() -> None:
     from vllm.v1.attention.backends import utils
 
-    original = utils.compute_mm_prefix_ranges
+    original = getattr(utils, "compute_mm_prefix_ranges", None)
+    if original is None:
+        # vLLM < 0.34 has no compute_mm_prefix_ranges helper; nothing to patch.
+        return
     if getattr(original, "_omni_img2img_mm_prefix", False):
         return
 

@@ -8,7 +8,12 @@ and the checkpoint's ``bsgemm-moe`` quantization method with vLLM.
 """
 
 from transformers import AutoConfig
-from vllm.model_executor.models.config import MODELS_CONFIG_MAP, Qwen3_5ForCausalLMConfig
+from vllm.model_executor.models.config import MODELS_CONFIG_MAP
+
+try:
+    from vllm.model_executor.models.config import Qwen3_5ForCausalLMConfig
+except ImportError:  # vllm < 0.34
+    Qwen3_5ForCausalLMConfig = None
 
 from vllm_omni.model_executor.models.fish_omni.configuration_fish_omni import FishOmniConfig
 from vllm_omni.model_executor.models.fish_omni.quantization import ExpertFp8Config  # noqa: F401
@@ -16,6 +21,7 @@ from vllm_omni.model_executor.models.fish_omni.quantization import ExpertFp8Conf
 AutoConfig.register("fish_omni", FishOmniConfig)
 # The Qwen3.5 backbone keeps its gated-delta-net state in the checkpoint's
 # mamba_ssm_dtype (float32); vLLM applies that per architecture name.
-MODELS_CONFIG_MAP.setdefault("FishOmniForConditionalGeneration", Qwen3_5ForCausalLMConfig)
+if Qwen3_5ForCausalLMConfig is not None:
+    MODELS_CONFIG_MAP.setdefault("FishOmniForConditionalGeneration", Qwen3_5ForCausalLMConfig)
 
 __all__ = ["FishOmniConfig"]

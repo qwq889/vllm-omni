@@ -25,7 +25,15 @@ from typing import Any
 
 import torch
 from vllm.logger import init_logger
-from vllm.utils.gc_utils import freeze_gc_for_cudagraph_capture
+
+try:
+    from vllm.utils.gc_utils import freeze_gc_for_cudagraph_capture
+except ImportError:  # vllm < 0.24
+    from contextlib import contextmanager
+
+    @contextmanager
+    def freeze_gc_for_cudagraph_capture():
+        yield
 
 from vllm_omni.utils.cuda_stream import create_cuda_stream
 

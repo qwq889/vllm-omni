@@ -66,6 +66,7 @@ from .configuration_magi2 import (
 )
 from .parallel import get_magi2_replica_group
 from .preview_data_proxy import Magi2DataProxy
+from . import npu_profiling
 from .sampler_magi2 import (
     CFGConfig,
     Magi2PreviewSampler,
@@ -1113,6 +1114,7 @@ class Magi2Pipeline(
                 monitor.start()
                 monitor_started = True
                 torch.accelerator.synchronize()
+            npu_profiling.start()
             started = time.perf_counter()
             video, audio = self._evaluate_preview(
                 prompt=prompt,
@@ -1123,6 +1125,7 @@ class Magi2Pipeline(
             )
             if has_accelerator:
                 torch.accelerator.synchronize()
+            npu_profiling.stop()
         finally:
             if monitor_started:
                 monitor.stop()

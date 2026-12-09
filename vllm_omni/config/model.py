@@ -8,7 +8,11 @@ from typing import Any, Literal
 from pydantic import ConfigDict, TypeAdapter
 from transformers import PretrainedConfig
 from vllm.config import ModelConfig
-from vllm.config.utils import CompileFactors, config
+try:
+    from vllm.config.utils import CompileFactors, config
+except ImportError:  # vllm < 0.34 has no CompileFactors
+    CompileFactors = None  # type: ignore[assignment]
+    from vllm.config.utils import config
 from vllm.logger import init_logger
 from vllm.transformers_utils.config import (
     get_hf_text_config,
@@ -195,7 +199,11 @@ class OmniModelConfig(ModelConfig):
             hashed.omni_kv_config = dict(self.omni_kv_config)
             hashed.omni_kv_config["connector_config"] = connector_hash_factors(self.omni_kv_config["connector_config"])
 
-        factors = super(OmniModelConfig, hashed).compile_factors()
+        base = super(OmniModelConfig, hashed)
+        if not hasattr(base, "compile_factors"):
+            # vLLM < 0.34 has no compile_factors; the compile-cache path is unused.
+            return None
+        factors = base.compile_factors()
         # Window policies run in the scheduler and do not change the model graph.
         factors.pop("scheduler_window_policy", None)
         return factors

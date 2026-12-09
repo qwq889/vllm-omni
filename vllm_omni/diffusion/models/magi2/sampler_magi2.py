@@ -226,6 +226,9 @@ class Magi2PreviewSampler(CFGParallelMixin):
                     timestep,
                     cfg_config=sampler_input.cfg_config,
                 )
+            from . import npu_profiling
+
+            npu_profiling.step()
 
         return latent, audio_latent
 

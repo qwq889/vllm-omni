@@ -10,7 +10,16 @@ from math import prod
 import torch
 from vllm.config import VllmConfig
 from vllm.model_executor.models.interfaces import SupportsEncoderCudaGraph
-from vllm.utils.gc_utils import freeze_gc_for_cudagraph_capture
+
+try:
+    from vllm.utils.gc_utils import freeze_gc_for_cudagraph_capture
+except ImportError:  # vllm < 0.24
+    from contextlib import contextmanager
+
+    @contextmanager
+    def freeze_gc_for_cudagraph_capture():
+        yield
+
 from vllm.v1.worker.encoder_cudagraph import EncoderCudaGraphManager
 from vllm.v1.worker.encoder_cudagraph_defs import (
     EncoderCudaGraphCaptureInputs,
