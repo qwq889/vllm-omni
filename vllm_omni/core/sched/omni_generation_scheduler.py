@@ -7,6 +7,7 @@ import queue
 import time
 from collections import defaultdict
 from collections.abc import Mapping
+from dataclasses import fields
 from typing import TYPE_CHECKING, Any
 
 import torch
@@ -14,7 +15,11 @@ from vllm.compilation.cuda_graph import CUDAGraphStat
 from vllm.logger import init_logger
 from vllm.v1.core.kv_cache_manager import KVCacheBlocks
 from vllm.v1.core.sched.interface import PauseState
-from vllm.v1.core.sched.output import KVConnectorBlockState, SchedulerOutput
+try:
+    from vllm.v1.core.sched.output import KVConnectorBlockState, SchedulerOutput
+except ImportError:  # vllm < 0.34 has no KVConnectorBlockState
+    KVConnectorBlockState = None  # type: ignore[assignment]
+    from vllm.v1.core.sched.output import SchedulerOutput
 from vllm.v1.core.sched.request_queue import create_request_queue
 from vllm.v1.core.sched.scheduler import Scheduler as VLLMScheduler
 from vllm.v1.core.sched.utils import remove_all
@@ -367,7 +372,7 @@ class OmniGenerationScheduler(OmniSchedulerMixin, VLLMScheduler):
         # only the ones that allocated blocks). Built here and cleared again
         # before the output is dispatched -- workers must never see it.
         kv_connector_block_state = None
-        if self.connector is not None:
+        if self.connector is not None and KVConnectorBlockState is not None:
             block_state_req_ids = set(num_scheduled_tokens)
             block_state_req_ids.update(req_id for req_id in boundary_state_offloads if req_id in self.requests)
             kv_connector_block_state = KVConnectorBlockState(
@@ -376,7 +381,7 @@ class OmniGenerationScheduler(OmniSchedulerMixin, VLLMScheduler):
                 boundary_state_offloads=boundary_state_offloads,
             )
 
-        scheduler_output = SchedulerOutput(
+        output_kwargs = dict(
             scheduled_new_reqs=new_reqs_data,
             scheduled_cached_reqs=cached_reqs_data,
             num_scheduled_tokens=num_scheduled_tokens,
@@ -397,7 +402,14 @@ class OmniGenerationScheduler(OmniSchedulerMixin, VLLMScheduler):
             kv_connector_block_state=kv_connector_block_state,
             num_spec_tokens_to_schedule=num_spec_tokens_to_schedule,
         )
-        del num_common_prefix_blocks
+        # vLLM < 0.34 keeps num_common_prefix_blocks (required) and lacks the
+        # kv_connector_block_state / num_spec_tokens_to_schedule fields.
+        valid_fields = {f.name for f in fields(SchedulerOutput)}
+        if "num_common_prefix_blocks" in valid_fields:
+            output_kwargs["num_common_prefix_blocks"] = num_common_prefix_blocks
+        else:
+            del num_common_prefix_blocks
+        scheduler_output = SchedulerOutput(**{k: v for k, v in output_kwargs.items() if k in valid_fields})
 
         # KVTransfer: package metadata
         if self.connector is not None:

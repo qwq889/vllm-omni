@@ -69,11 +69,27 @@ def npu_omni_platform_plugin() -> str | None:
     try:
         import torch
 
-        if hasattr(torch, "npu") and torch.npu.is_available():
-            is_npu = True
-            logger.debug("Confirmed NPU OmniPlatform is available.")
+        if not hasattr(torch, "npu"):
+            # torch_npu registers the torch.npu namespace on import; without
+            # it (e.g. before vLLM's ascend plugin runs) the check below
+            # would silently resolve to UnspecifiedOmniPlatform.
+            import torch_npu  # noqa: F401
+
+        if hasattr(torch, "npu"):
+            avail = torch.npu.is_available()
+            count = torch.npu.device_count()
+            logger.warning(
+                "[omni-npu-plugin] torch.npu.is_available=%s device_count=%s",
+                avail,
+                count,
+            )
+            is_npu = bool(avail and count > 0)
+            if is_npu:
+                logger.debug("Confirmed NPU OmniPlatform is available.")
+        else:
+            logger.warning("[omni-npu-plugin] torch.npu namespace missing after torch_npu import")
     except Exception as e:
-        logger.debug("NPU OmniPlatform is not available because: %s", str(e))
+        logger.warning("[omni-npu-plugin] NPU OmniPlatform is not available because: %s", e)
 
     return "vllm_omni.platforms.npu.platform.NPUOmniPlatform" if is_npu else None
 

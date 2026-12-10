@@ -308,3 +308,4 @@ shellcheck*/
 lingbot-artifacts/
 
 .local_private/
+export_only_prof_dir/

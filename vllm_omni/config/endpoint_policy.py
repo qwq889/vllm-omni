@@ -10,7 +10,11 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 from starlette.routing import Route, WebSocketRoute
-from vllm.entrypoints.serve.exception_handling.error_response import create_error_response
+
+try:
+    from vllm.entrypoints.serve.exception_handling.error_response import create_error_response
+except ImportError:  # vllm < 0.34
+    from vllm.entrypoints.serve.utils.error_response import create_error_response
 
 from vllm_omni.entrypoints.serve.utils.routes import remove_route_from_app
 

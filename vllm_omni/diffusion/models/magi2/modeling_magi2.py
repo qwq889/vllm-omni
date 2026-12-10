@@ -41,7 +41,7 @@ from .layers import (
     MultiModalityRMSNorm,
     apply_rotary_emb,
 )
-from .parallel import Magi2SequenceDispatcher
+from .parallel import Magi2SequenceDispatcher, get_magi2_ulysses_group
 
 
 class Modality(IntEnum):
@@ -142,15 +142,36 @@ class Magi2Attention(nn.Module):
         hidden_states: torch.Tensor,
         rope: torch.Tensor,
         modality_dispatcher: ModalityDispatcher,
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+    ) -> tuple[torch.Tensor | tuple[torch.Tensor, torch.Tensor, torch.Tensor], torch.Tensor]:
         normalized = self.pre_norm(hidden_states, modality_dispatcher)
-        gates = self.linear_g(normalized, modality_dispatcher)
+        gates = self.linear_g(normalized, modality_dispatcher).view(-1, self.num_heads_q, 1)
         qkv = self.linear_qkv(normalized, modality_dispatcher)
+
+        if (
+            qkv.device.type == "npu"
+            and not torch.compiler.is_compiling()
+            and self.config.params_dtype == torch.bfloat16
+            and os.environ.get("MAGI2_FUSED_QK_NORM_ROPE_PACK", "0").lower() in ("1", "true")
+        ):
+            from .layers.npu.qk_norm_rope_pack import try_qk_norm_rope_pack
+
+            packed_qkv = try_qk_norm_rope_pack(
+                qkv,
+                rope,
+                self.q_norm,
+                self.k_norm,
+                modality_dispatcher,
+                self.num_heads_q,
+                self.num_heads_kv,
+                get_magi2_ulysses_group().world_size,
+            )
+            if packed_qkv is not None:
+                return packed_qkv, gates
+
         q, k, v = torch.split(qkv, (self.q_size, self.kv_size, self.kv_size), dim=-1)
         q = q.view(-1, self.num_heads_q, self.head_dim)
         k = k.view(-1, self.num_heads_kv, self.head_dim)
         v = v.view(-1, self.num_heads_kv, self.head_dim)
-        gates = gates.view(-1, self.num_heads_q, 1)
 
         q = self.q_norm(q, modality_dispatcher)
         k = self.k_norm(k, modality_dispatcher)
@@ -158,21 +179,42 @@ class Magi2Attention(nn.Module):
         k = modality_dispatcher.inverse_permute(k)
         v = modality_dispatcher.inverse_permute(v)
 
-        sin, cos = rope.tensor_split(2, dim=-1)
-        # Normalize and rotate Q/K in FP32 before converting at the attention boundary.
-        q = apply_rotary_emb(q.unsqueeze(0), cos, sin).squeeze(0).to(self.config.params_dtype)
-        k = apply_rotary_emb(k.unsqueeze(0), cos, sin).squeeze(0).to(self.config.params_dtype)
+        rotated_qk = None
+        if (
+            q.device.type == "npu"
+            and not torch.compiler.is_compiling()
+            and self.config.params_dtype == torch.bfloat16
+            and os.environ.get("MAGI2_FUSED_QK_ROPE_CAST", "0").lower() in ("1", "true")
+        ):
+            from .layers.npu.rope_cast import try_qk_rope_cast
+
+            rotated_qk = try_qk_rope_cast(q, k, rope)
+        if rotated_qk is None:
+            sin, cos = rope.tensor_split(2, dim=-1)
+            # Normalize and rotate Q/K in FP32 before converting at the attention boundary.
+            q = apply_rotary_emb(q.unsqueeze(0), cos, sin).squeeze(0).to(self.config.params_dtype)
+            k = apply_rotary_emb(k.unsqueeze(0), cos, sin).squeeze(0).to(self.config.params_dtype)
+        else:
+            q, k = rotated_qk
         v = v.to(self.config.params_dtype)
-        return q, k, v, gates
+        return (q, k, v), gates
 
     def attend(
         self,
-        q: torch.Tensor,
-        k: torch.Tensor,
-        v: torch.Tensor,
+        qkv: torch.Tensor | tuple[torch.Tensor, torch.Tensor, torch.Tensor],
         varlen_handler: VarlenHandler,
         cp_split_sizes: list[int] | torch.Tensor,
     ) -> torch.Tensor:
+        packed_qkv = None
+        if isinstance(qkv, torch.Tensor):
+            packed_qkv = qkv
+            world_size = get_magi2_ulysses_group().world_size
+            q_heads = self.num_heads_q // world_size
+            kv_heads = self.num_heads_kv // world_size
+            q, k, v = qkv.split((q_heads, kv_heads, kv_heads), dim=1)
+        else:
+            q, k, v = qkv
+
         return self.packed_attention(
             q,
             k,
@@ -182,6 +224,7 @@ class Magi2Attention(nn.Module):
                     "magi2_varlen": varlen_handler,
                     "magi2_split_sizes": cp_split_sizes,
                     "magi2_sink": self.sinks,
+                    "magi2_packed_qkv": packed_qkv,
                 }
             ),
         )
@@ -635,12 +678,12 @@ class Magi2TransformerLayer(nn.Module):
         hidden_states: torch.Tensor,
         rope: torch.Tensor,
         modality_dispatcher: ModalityDispatcher,
-    ) -> tuple[torch.Tensor, MHCTensorTuple, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+    ) -> tuple[torch.Tensor, MHCTensorTuple, torch.Tensor | tuple[torch.Tensor, torch.Tensor, torch.Tensor], torch.Tensor]:
         streams = hidden_states.reshape(hidden_states.shape[0], self.config.mhc.num_streams, self.config.hidden_size)
         attention_logits = self._branch_logits(streams, "attn", modality_dispatcher)
         attention_input = self._branch_input(streams, "attn", attention_logits)
-        q, k, v, gates = self.attention.project(attention_input, rope, modality_dispatcher)
-        return streams, attention_logits, q, k, v, gates
+        qkv, gates = self.attention.project(attention_input, rope, modality_dispatcher)
+        return streams, attention_logits, qkv, gates
 
     def _mlp_input(
         self,
@@ -710,15 +753,8 @@ class Magi2TransformerLayer(nn.Module):
         modality_dispatcher: ModalityDispatcher,
         cp_split_sizes: list[int] | torch.Tensor,
     ) -> torch.Tensor:
-        if (
-            self.mhc_norm.num_modality == 1
-            and hidden_states.dtype == torch.bfloat16
-            and not self._phi_scaled_ready
-            and not torch.compiler.is_compiling()
-        ):
-            self._sync_phi_scaled()
-        streams, attention_logits, q, k, v, gates = self._attention_input(hidden_states, rope, modality_dispatcher)
-        attention = self.attention.attend(q, k, v, varlen_handler, cp_split_sizes)
+        streams, attention_logits, qkv, gates = self._attention_input(hidden_states, rope, modality_dispatcher)
+        attention = self.attention.attend(qkv, varlen_handler, cp_split_sizes)
         if not isinstance(self.mlp, Magi2MultiHeadMoELayer):
             return self._dense_output(streams, attention, gates, attention_logits, modality_dispatcher)
         streams, mlp_logits, normalized, routed = self._moe_input(

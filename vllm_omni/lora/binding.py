@@ -11,7 +11,11 @@ import torch.nn as nn
 from transformers import PretrainedConfig
 from vllm.config.lora import LoRAConfig
 from vllm.lora.layers.fused_moe import FusedMoEWithLoRA
-from vllm.model_executor.layers.fused_moe import MoERunner
+
+try:
+    from vllm.model_executor.layers.fused_moe import MoERunner
+except ImportError:  # vllm < 0.34 does not re-export MoERunner
+    from vllm.model_executor.layers.fused_moe.layer import MoERunner
 from vllm.platforms import current_platform
 
 from vllm_omni.lora.layers import (

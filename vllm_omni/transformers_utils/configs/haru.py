@@ -7,13 +7,19 @@ Registers HaruConfig (model_type="haru") with transformers AutoConfig.
 """
 
 from transformers import AutoConfig
-from vllm.model_executor.models.config import MODELS_CONFIG_MAP, Qwen3_5ForCausalLMConfig
+from vllm.model_executor.models.config import MODELS_CONFIG_MAP
+
+try:
+    from vllm.model_executor.models.config import Qwen3_5ForCausalLMConfig
+except ImportError:  # vllm < 0.34
+    Qwen3_5ForCausalLMConfig = None
 
 from vllm_omni.model_executor.models.haru.configuration_haru import HaruConfig
 
 AutoConfig.register("haru", HaruConfig)
 # The backbone is a text-only Qwen3.5: same hybrid-cache and position setup, and
 # vLLM keeps the gated-delta-net state in the checkpoint's mamba_ssm_dtype.
-MODELS_CONFIG_MAP.setdefault("HaruForConditionalGeneration", Qwen3_5ForCausalLMConfig)
+if Qwen3_5ForCausalLMConfig is not None:
+    MODELS_CONFIG_MAP.setdefault("HaruForConditionalGeneration", Qwen3_5ForCausalLMConfig)
 
 __all__ = ["HaruConfig"]
