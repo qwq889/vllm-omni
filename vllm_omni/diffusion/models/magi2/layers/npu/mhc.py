@@ -437,7 +437,11 @@ def try_mhc_post_residual_split(
     gated = None
 
     # Stage 1: gating.
-    if gate_fused and triton_ascend_ready() and all(is_contiguous_nd(t) for t in tensors):
+    # NOTE: post/residual logits are row-slice views in serving (logical
+    # strides fine, npu_format ND, but torch .is_contiguous() False) — the
+    # kernel consumes explicit row strides, so only require NPU ND format,
+    # matching the proven try_mhc_post_residual guard.
+    if gate_fused and triton_ascend_ready() and all(torch_npu.get_npu_format(t) == 2 for t in tensors):
         failure_key = _mhc_kernel_key(post_logits, "magi2_ascend_mhc_gate")
         if failure_key not in _FAILED_MHC_KERNELS:
             post_out = torch.empty((tokens, 4), dtype=torch.float32, device=device)
