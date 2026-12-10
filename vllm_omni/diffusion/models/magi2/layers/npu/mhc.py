@@ -390,7 +390,10 @@ def try_mhc_sinkhorn(
             num_iters=int(iterations),
             out_flag=0,
         )[0]
-        return result_t.transpose(-1, -2)
+        # Contiguity matters downstream: hyper_connect's try_mhc_post_op
+        # guard rejects non-contiguous residual_matrix, which would silently
+        # disable the aclnnMhcPost write-back fusion.
+        return result_t.transpose(-1, -2).contiguous()
     except Exception as error:
         if _is_mhc_oom_error(error):
             raise
