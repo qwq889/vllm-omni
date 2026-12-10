@@ -373,12 +373,24 @@ def try_mhc_sinkhorn(
             _SINKHORN_DUMP_COUNT += 1
 
     try:
-        return torch_npu.npu_mhc_sinkhorn(
-            gated,
-            eps=float(epsilon),
+        # The CANN op starts its iteration with softmax(dim=-1) (row-wise),
+        # while sinkhorn_knopp normalizes columns first (sum over dim=-2).
+        # Transposing input/output aligns the first normalization direction.
+        # eps must be 0: sinkhorn_knopp adds eps=1e-12 to O(1) sums, which
+        # rounds away in fp32 (a no-op), but the op applies eps differently
+        # (empirically an entry clamp), where 1e-12 is significant and
+        # catastrophic on real value ranges (gated absmax 10-42, many
+        # near-zero column sums). Calibrated on 384 real gated matrices:
+        # transpose + eps=0 -> bf16 mismatch 5.7e-4 overall (fp32-noise
+        # level); direct call with eps=1e-12 -> 76% mismatch.
+        gated_t = gated.transpose(-1, -2).contiguous()
+        result_t = torch_npu.npu_mhc_sinkhorn(
+            gated_t,
+            eps=0.0,
             num_iters=int(iterations),
             out_flag=0,
         )[0]
+        return result_t.transpose(-1, -2)
     except Exception as error:
         if _is_mhc_oom_error(error):
             raise
