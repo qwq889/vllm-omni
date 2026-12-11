@@ -19,7 +19,6 @@ from vllm_omni.diffusion.attention.backends.abstract import AttentionMetadata
 from .layers import varlen_attention_with_sink
 from .parallel import (
     Magi2ParallelGroup,
-    exchange_ulysses_heads,
     get_magi2_ulysses_group,
     scatter_heads_gather_seqlen,
     scatter_seqlen_gather_heads,
@@ -222,16 +221,11 @@ def _ulysses_packed_attention_plain(
     softcap: float,
     sink: torch.Tensor | None,
     group: Magi2ParallelGroup,
-    packed_qkv: torch.Tensor | None = None,
 ) -> torch.Tensor:
     """Current synchronous Ulysses path (also the exactness reference)."""
 
     if group.world_size > 1:
-        if packed_qkv is None:
-            q, k, v = scatter_heads_gather_seqlen((q, k, v), split_sizes, group)
-        else:
-            local_head_counts = [q.shape[1], k.shape[1], v.shape[1]]
-            q, k, v = exchange_ulysses_heads(packed_qkv, local_head_counts, split_sizes, group)
+        q, k, v = scatter_heads_gather_seqlen((q, k, v), split_sizes, group)
         if sink is not None:
             if sink.shape[-1] % group.world_size:
                 raise ValueError("attention sink heads must divide across Ulysses ranks")
@@ -345,7 +339,6 @@ def ulysses_packed_attention_with_sink(
     softcap: float = -1.0,
     sink: torch.Tensor | None = None,
     group: Magi2ParallelGroup | None = None,
-    packed_qkv: torch.Tensor | None = None,
 ) -> torch.Tensor:
     """MAGI-2 attention with Ulysses CP/head exchange.
 
@@ -359,18 +352,12 @@ def ulysses_packed_attention_with_sink(
     if isinstance(split_sizes, torch.Tensor):
         split_sizes = [int(v) for v in split_sizes.detach().cpu().tolist()]
 
-    # The chunked-overlap path assumes plain q/k/v inputs; the fused-QKV
-    # exchange (packed_qkv) keeps its own synchronous path for now.
     chunks = _overlap_chunks_from_env()
-    layout = (
-        None
-        if packed_qkv is not None
-        else _overlap_layout(q, k, v, split_sizes, group, chunks, sink=sink)
-    )
+    layout = _overlap_layout(q, k, v, split_sizes, group, chunks, sink=sink)
 
     def plain() -> torch.Tensor:
         return _ulysses_packed_attention_plain(
-            q, k, v, varlen, split_sizes, softcap=softcap, sink=sink, group=group, packed_qkv=packed_qkv
+            q, k, v, varlen, split_sizes, softcap=softcap, sink=sink, group=group
         )
 
     if layout is None or layout in _OVERLAP_BAD_LAYOUTS:
@@ -428,7 +415,6 @@ class Magi2PackedAttentionKernel(nn.Module):
             split_sizes,
             softcap=self.softcap,
             sink=sink,
-            packed_qkv=attn_metadata.extra.get("magi2_packed_qkv"),
         )
 
 

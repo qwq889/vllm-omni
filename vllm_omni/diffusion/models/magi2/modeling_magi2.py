@@ -41,7 +41,7 @@ from .layers import (
     MultiModalityRMSNorm,
     apply_rotary_emb,
 )
-from .parallel import Magi2SequenceDispatcher, get_magi2_ulysses_group
+from .parallel import Magi2SequenceDispatcher
 
 
 class Modality(IntEnum):
@@ -142,31 +142,10 @@ class Magi2Attention(nn.Module):
         hidden_states: torch.Tensor,
         rope: torch.Tensor,
         modality_dispatcher: ModalityDispatcher,
-    ) -> tuple[torch.Tensor | tuple[torch.Tensor, torch.Tensor, torch.Tensor], torch.Tensor]:
+    ) -> tuple[tuple[torch.Tensor, torch.Tensor, torch.Tensor], torch.Tensor]:
         normalized = self.pre_norm(hidden_states, modality_dispatcher)
         gates = self.linear_g(normalized, modality_dispatcher).view(-1, self.num_heads_q, 1)
         qkv = self.linear_qkv(normalized, modality_dispatcher)
-
-        if (
-            qkv.device.type == "npu"
-            and not torch.compiler.is_compiling()
-            and self.config.params_dtype == torch.bfloat16
-            and os.environ.get("MAGI2_FUSED_QK_NORM_ROPE_PACK", "0").lower() in ("1", "true")
-        ):
-            from .layers.npu.qk_norm_rope_pack import try_qk_norm_rope_pack
-
-            packed_qkv = try_qk_norm_rope_pack(
-                qkv,
-                rope,
-                self.q_norm,
-                self.k_norm,
-                modality_dispatcher,
-                self.num_heads_q,
-                self.num_heads_kv,
-                get_magi2_ulysses_group().world_size,
-            )
-            if packed_qkv is not None:
-                return packed_qkv, gates
 
         q, k, v = torch.split(qkv, (self.q_size, self.kv_size, self.kv_size), dim=-1)
         q = q.view(-1, self.num_heads_q, self.head_dim)
@@ -201,19 +180,11 @@ class Magi2Attention(nn.Module):
 
     def attend(
         self,
-        qkv: torch.Tensor | tuple[torch.Tensor, torch.Tensor, torch.Tensor],
+        qkv: tuple[torch.Tensor, torch.Tensor, torch.Tensor],
         varlen_handler: VarlenHandler,
         cp_split_sizes: list[int] | torch.Tensor,
     ) -> torch.Tensor:
-        packed_qkv = None
-        if isinstance(qkv, torch.Tensor):
-            packed_qkv = qkv
-            world_size = get_magi2_ulysses_group().world_size
-            q_heads = self.num_heads_q // world_size
-            kv_heads = self.num_heads_kv // world_size
-            q, k, v = qkv.split((q_heads, kv_heads, kv_heads), dim=1)
-        else:
-            q, k, v = qkv
+        q, k, v = qkv
 
         return self.packed_attention(
             q,
@@ -224,7 +195,6 @@ class Magi2Attention(nn.Module):
                     "magi2_varlen": varlen_handler,
                     "magi2_split_sizes": cp_split_sizes,
                     "magi2_sink": self.sinks,
-                    "magi2_packed_qkv": packed_qkv,
                 }
             ),
         )
