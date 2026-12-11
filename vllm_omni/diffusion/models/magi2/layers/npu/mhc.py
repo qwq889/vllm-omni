@@ -489,6 +489,29 @@ def try_mhc_post_residual_split(
 class MHCHandler(NativeMHCHandler):
     """Dispatch MAGI-2 PostResidual and Mix to opt-in Ascend kernels or torch_npu mHC ops."""
 
+    def compute_logits_fused(
+        self,
+        x1: torch.Tensor,
+        x2: torch.Tensor,
+        phi_scaled: torch.Tensor,
+        eps: float,
+        ones: torch.Tensor,
+    ) -> tuple[MHCTensorTuple, torch.Tensor]:
+        """NPU fused add+RMSNorm+cast (restored from PR #1 / 7a4e27dd7).
+
+        ``npu_add_rms_norm_cast`` computes ``rms_norm(x1 + x2)`` with a unit
+        gamma in one op (fp32 internally), replacing the eager square/mean/rsqrt
+        chain in ``NativeMHCHandler.compute_logits_fused``.
+        """
+        if x1.device.type != "npu":
+            return super().compute_logits_fused(x1, x2, phi_scaled, eps, ones)
+        self._check_fused_operands(x1, x2, phi_scaled)
+        flat1 = x1.reshape(x1.shape[0], -1)
+        flat2 = x2.reshape(x2.shape[0], -1)
+        y1, _, _, x_sum = torch_npu.npu_add_rms_norm_cast(flat1, flat2, ones, eps)
+        fused = y1.to(self.dtype) @ phi_scaled
+        return self._split_logits(fused), x_sum.view(x1.shape)
+
     def compute_post_residual(
         self,
         post: MHCTensorTuple,
