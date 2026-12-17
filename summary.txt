@@ -1,0 +1,7 @@
+head_off: n=8 mean=166.8s median=166.7s min=166.4s max=167.2s stdev=0.30s
+head_on: n=10 mean=157.6s median=157.4s min=155.4s max=159.8s stdev=1.21s
+base: n=20 mean=169.1s median=168.3s min=164.8s max=181.3s stdev=4.23s
+
+head_on vs head_off: 157.6s vs 166.8s  (-5.5%)
+head_on vs base:     157.6s vs 169.1s  (-6.8%)
+head_off vs base:    166.8s vs 169.1s  (-1.4%)

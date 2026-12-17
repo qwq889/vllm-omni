@@ -1,0 +1,2 @@
+head=aea2647ebfcdf2e2877ad8818ecf63932635829e (+13文件0.32兼容补丁)
+aea2647eb [Bugfix] Fix MiniMax-H3 reference-KV SP compaction alignment (#11210)

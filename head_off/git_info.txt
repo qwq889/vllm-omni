@@ -1,0 +1,2 @@
+head=13f083b6b002acd95a92213f0a685290006d850f
+13f083b6b [NPU][MAGI-2] Remove the fused SwiGLU7 kernels, the rejected Triton path, and dev-only knobs

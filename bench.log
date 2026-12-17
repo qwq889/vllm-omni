@@ -1,0 +1,82 @@
+[2026-12-17 09:04:41] === 三阶段 benchmark 开始, 输出目录 /home/j00944320/data/bench_3phase/1217_090441 ===
+[2026-12-17 09:04:46] ==== 阶段 head_off 开始 (repo=13f083b6b, mode=off)
+[2026-12-17 09:04:53] [head_off] 服务启动尝试 1/4
+[2026-12-17 09:13:43] [head_off] health OK, 哨兵探测(AICPU canary)
+[2026-12-17 09:16:56] [head_off] 哨兵通过
+[2026-12-17 09:17:39] [head_off] 预热 1/2 完成
+[2026-12-17 09:18:21] [head_off] 预热 2/2 完成
+[2026-12-17 09:21:08] [head_off] run#1 e2e=167.166841s
+[2026-12-17 09:23:55] [head_off] run#2 e2e=166.458688s
+[2026-12-17 09:26:41] [head_off] run#3 e2e=166.586266s
+[2026-12-17 09:29:28] [head_off] run#4 e2e=166.664091s
+[2026-12-17 09:32:15] [head_off] run#5 e2e=166.667753s
+[2026-12-17 09:35:02] [head_off] run#6 e2e=166.857371s
+[2026-12-17 09:37:48] [head_off] run#7 e2e=166.442827s
+[2026-12-17 09:40:35] [head_off] run#8 e2e=167.210364s
+[2026-12-17 09:43:00] === 阶段2/3 续跑开始 (head_off 沿用已有数据) ===
+[2026-12-17 09:43:06] ==== 阶段 head_on 开始 (repo=13f083b6b, mode=on)
+[2026-12-17 09:43:12] [head_on] 服务启动尝试 1/4
+[2026-12-17 09:48:32] [head_on] health OK, 哨兵
+[2026-12-17 09:49:25] [head_on] 哨兵 rc=500, 重试
+[2026-12-17 09:51:05] [head_on] 服务启动尝试 2/4
+[2026-12-17 09:56:25] [head_on] health OK, 哨兵
+[2026-12-17 09:57:42] [head_on] 哨兵通过
+[2026-12-17 09:58:24] [head_on] 预热 1/2
+[2026-12-17 09:59:03] [head_on] 预热 2/2
+[2026-12-17 10:01:42] [head_on] run#1 e2e=158.954056s
+[2026-12-17 10:04:20] [head_on] run#2 e2e=157.694922s
+[2026-12-17 10:06:58] [head_on] run#3 e2e=157.338689s
+[2026-12-17 10:09:35] [head_on] run#4 e2e=157.105470s
+[2026-12-17 10:12:12] [head_on] run#5 e2e=157.393702s
+[2026-12-17 10:14:49] [head_on] run#6 e2e=157.376688s
+[2026-12-17 10:17:29] [head_on] run#7 e2e=159.808142s
+[2026-12-17 10:20:07] [head_on] run#8 e2e=158.184129s
+[2026-12-17 10:22:44] [head_on] run#9 e2e=156.624366s
+[2026-12-17 10:25:20] [head_on] run#10 e2e=155.396104s
+[2026-12-17 10:25:20] [head_on] 第 10 轮后收敛(stdev<=3s), 提前结束该阶段
+[2026-12-17 10:25:25] 创建 base worktree @ aea2647ebfcdf2e2877ad8818ecf63932635829e
+Preparing worktree (detached HEAD aea2647eb)
+Updating files:   1% (107/6859)Updating files:   2% (138/6859)Updating files:   3% (206/6859)Updating files:   3% (220/6859)Updating files:   4% (275/6859)Updating files:   4% (335/6859)Updating files:   5% (343/6859)Updating files:   6% (412/6859)Updating files:   6% (432/6859)Updating files:   7% (481/6859)Updating files:   7% (545/6859)Updating files:   8% (549/6859)Updating files:   9% (618/6859)Updating files:   9% (653/6859)Updating files:  10% (686/6859)Updating files:  11% (755/6859)Updating files:  11% (760/6859)Updating files:  12% (824/6859)Updating files:  12% (856/6859)Updating files:  13% (892/6859)Updating files:  14% (961/6859)Updating files:  14% (975/6859)Updating files:  15% (1029/6859)Updating files:  15% (1086/6859)Updating files:  16% (1098/6859)Updating files:  17% (1167/6859)Updating files:  17% (1194/6859)Updating files:  18% (1235/6859)Updating files:  18% (1296/6859)Updating files:  19% (1304/6859)Updating files:  20% (1372/6859)Updating files:  20% (1386/6859)Updating files:  21% (1441/6859)Updating files:  21% (1499/6859)Updating files:  22% (1509/6859)Updating files:  23% (1578/6859)Updating files:  23% (1609/6859)Updating files:  24% (1647/6859)Updating files:  25% (1715/6859)Updating files:  26% (1784/6859)Updating files:  26% (1805/6859)Updating files:  27% (1852/6859)Updating files:  27% (1914/6859)Updating files:  28% (1921/6859)Updating files:  29% (1990/6859)Updating files:  29% (2033/6859)Updating files:  30% (2058/6859)Updating files:  31% (2127/6859)Updating files:  31% (2131/6859)Updating files:  32% (2195/6859)Updating files:  32% (2236/6859)Updating files:  33% (2264/6859)Updating files:  34% (2333/6859)Updating files:  34% (2349/6859)Updating files:  35% (2401/6859)Updating files:  35% (2452/6859)Updating files:  36% (2470/6859)Updating files:  37% (2538/6859)Updating files:  37% (2554/6859)Updating files:  38% (2607/6859)Updating files:  38% (2663/6859)Updating files:  39% (2676/6859)Updating files:  40% (2744/6859)Updating files:  40% (2768/6859)Updating files:  41% (2813/6859)Updating files:  41% (2853/6859)Updating files:  42% (2881/6859)Updating files:  43% (2950/6859)Updating files:  43% (2960/6859)Updating files:  44% (3018/6859)Updating files:  44% (3041/6859)Updating files:  45% (3087/6859)Updating files:  45% (3100/6859)Updating files:  46% (3156/6859)Updating files:  46% (3205/6859)Updating files:  47% (3224/6859)Updating files:  48% (3293/6859)Updating files:  48% (3311/6859)Updating files:  49% (3361/6859)Updating files:  49% (3382/6859)Updating files:  50% (3430/6859)Updating files:  50% (3484/6859)Updating files:  51% (3499/6859)Updating files:  52% (3567/6859)Updating files:  52% (3591/6859)Updating files:  53% (3636/6859)Updating files:  53% (3684/6859)Updating files:  54% (3704/6859)Updating files:  55% (3773/6859)Updating files:  55% (3789/6859)Updating files:  56% (3842/6859)Updating files:  56% (3902/6859)Updating files:  57% (3910/6859)Updating files:  58% (3979/6859)Updating files:  58% (4013/6859)Updating files:  59% (4047/6859)Updating files:  60% (4116/6859)Updating files:  60% (4120/6859)Updating files:  61% (4184/6859)Updating files:  61% (4214/6859)Updating files:  62% (4253/6859)Updating files:  62% (4302/6859)Updating files:  63% (4322/6859)Updating files:  64% (4390/6859)Updating files:  64% (4413/6859)Updating files:  65% (4459/6859)Updating files:  66% (4527/6859)Updating files:  66% (4530/6859)Updating files:  67% (4596/6859)Updating files:  67% (4634/6859)Updating files:  68% (4665/6859)Updating files:  69% (4733/6859)Updating files:  70% (4802/6859)Updating files:  70% (4824/6859)Updating files:  71% (4870/6859)Updating files:  71% (4898/6859)Updating files:  72% (4939/6859)Updating files:  72% (4969/6859)Updating files:  73% (5008/6859)Updating files:  73% (5046/6859)Updating files:  74% (5076/6859)Updating files:  74% (5116/6859)Updating files:  75% (5145/6859)Updating files:  75% (5195/6859)Updating files:  76% (5213/6859)Updating files:  76% (5267/6859)Updating files:  77% (5282/6859)Updating files:  77% (5336/6859)Updating files:  78% (5351/6859)Updating files:  78% (5410/6859)Updating files:  79% (5419/6859)Updating files:  79% (5483/6859)Updating files:  80% (5488/6859)Updating files:  81% (5556/6859)Updating files:  81% (5579/6859)Updating files:  82% (5625/6859)Updating files:  82% (5675/6859)Updating files:  83% (5693/6859)Updating files:  83% (5756/6859)Updating files:  84% (5762/6859)Updating files:  85% (5831/6859)Updating files:  85% (5837/6859)Updating files:  86% (5899/6859)Updating files:  86% (5938/6859)Updating files:  87% (5968/6859)Updating files:  88% (6036/6859)Updating files:  88% (6038/6859)Updating files:  89% (6105/6859)Updating files:  89% (6135/6859)Updating files:  90% (6174/6859)Updating files:  91% (6242/6859)Updating files:  92% (6311/6859)Updating files:  92% (6351/6859)Updating files:  93% (6379/6859)Updating files:  94% (6448/6859)Updating files:  94% (6456/6859)Updating files:  95% (6517/6859)Updating files:  95% (6550/6859)Updating files:  96% (6585/6859)Updating files:  97% (6654/6859)Updating files:  98% (6722/6859)Updating files:  98% (6757/6859)Updating files:  99% (6791/6859)Updating files: 100% (6859/6859)Updating files: 100% (6859/6859), done.
+HEAD is now at aea2647eb [Bugfix] Fix MiniMax-H3 reference-KV SP compaction alignment (#11210)
+[2026-12-17 10:26:35] ==== 阶段 base 开始 (repo=aea2647eb, mode=off)
+[2026-12-17 10:26:41] [base] 服务启动尝试 1/4
+[2026-12-17 10:42:32] ==== 阶段 base 重启 (worktree 已含 0.32 兼容补丁)
+[2026-12-17 10:42:38] [base] 服务启动尝试 1/4
+[2026-12-17 10:47:58] [base] health OK, 哨兵
+[2026-12-17 10:48:51] [base] 哨兵 rc=500, 重试
+[2026-12-17 10:50:31] [base] 服务启动尝试 2/4
+[2026-12-17 10:55:51] [base] health OK, 哨兵
+[2026-12-17 10:57:08] [base] 哨兵通过
+[2026-12-17 10:57:51] [base] 预热 1/2
+[2026-12-17 10:58:34] [base] 预热 2/2
+[2026-12-17 11:01:23] [base] run#1 e2e=169.504373s
+[2026-12-17 11:04:12] [base] run#2 e2e=168.646789s
+[2026-12-17 11:07:00] [base] run#3 e2e=167.854604s
+[2026-12-17 11:09:47] [base] run#4 e2e=167.570120s
+[2026-12-17 11:12:45] [base] run#5 e2e=177.350643s
+[2026-12-17 11:15:41] [base] run#6 e2e=175.784232s
+[2026-12-17 11:18:42] [base] run#7 e2e=181.282249s
+[2026-12-17 11:21:30] [base] run#8 e2e=168.548774s
+[2026-12-17 11:24:19] [base] run#9 e2e=168.325531s
+[2026-12-17 11:27:07] [base] run#10 e2e=168.335360s
+[2026-12-17 11:29:55] [base] run#11 e2e=167.941146s
+[2026-12-17 11:32:43] [base] run#12 e2e=167.967388s
+[2026-12-17 11:35:32] [base] run#13 e2e=168.539234s
+[2026-12-17 11:38:20] [base] run#14 e2e=168.383878s
+[2026-12-17 11:41:09] [base] run#15 e2e=168.518314s
+[2026-12-17 11:43:54] [base] run#16 e2e=165.712840s
+[2026-12-17 11:46:40] [base] run#17 e2e=165.689420s
+[2026-12-17 11:49:26] [base] run#18 e2e=165.669047s
+[2026-12-17 11:52:11] [base] run#19 e2e=165.173406s
+[2026-12-17 11:54:56] [base] run#20 e2e=164.834986s
+head_off: n=8 mean=166.8s median=166.7s min=166.4s max=167.2s stdev=0.30s
+head_on: n=10 mean=157.6s median=157.4s min=155.4s max=159.8s stdev=1.21s
+base: n=20 mean=169.1s median=168.3s min=164.8s max=181.3s stdev=4.23s
+
+head_on vs head_off: 157.6s vs 166.8s  (-5.5%)
+head_on vs base:     157.6s vs 169.1s  (-6.8%)
+head_off vs base:    166.8s vs 169.1s  (-1.4%)
+[2026-12-17 11:55:01] base run#1 sha=62b6611269b10b786831762282598c48dbc6322d0300f8cd2d223ef4d63bc357
+[2026-12-17 11:55:01] head_off run#1 sha=62b6611269b10b786831762282598c48dbc6322d0300f8cd2d223ef4d63bc357
+[2026-12-17 11:55:01] *** 默认关=上游基点 逐bit一致 ✓ (finding 2 修复铁证)
+[2026-12-17 11:55:29] 分支状态: feat/magi2-features-minimal @ 13f083b6b

@@ -1,0 +1,21 @@
+base/run_1.mp4 vs head_off/run_1.mp4  frames=125  PSNR=inf (bit-identical)
+base/run_2.mp4 vs head_off/run_2.mp4  frames=125  PSNR=inf (bit-identical)
+base/run_3.mp4 vs head_off/run_3.mp4  frames=125  PSNR=inf (bit-identical)
+base/run_4.mp4 vs head_off/run_4.mp4  frames=125  PSNR=inf (bit-identical)
+base/run_5.mp4 vs head_off/run_5.mp4  frames=125  PSNR=inf (bit-identical)
+base/run_6.mp4 vs head_off/run_6.mp4  frames=125  PSNR=inf (bit-identical)
+base/run_7.mp4 vs head_off/run_7.mp4  frames=125  PSNR=inf (bit-identical)
+base/run_8.mp4 vs head_off/run_8.mp4  frames=125  PSNR=inf (bit-identical)
+  head_off vs base: all 8 pairs bit-identical (PSNR = inf)
+base/run_1.mp4 vs head_on/run_1.mp4  frames=125  PSNR=21.32 dB
+base/run_2.mp4 vs head_on/run_2.mp4  frames=125  PSNR=21.32 dB
+base/run_3.mp4 vs head_on/run_3.mp4  frames=125  PSNR=21.32 dB
+base/run_4.mp4 vs head_on/run_4.mp4  frames=125  PSNR=21.32 dB
+base/run_5.mp4 vs head_on/run_5.mp4  frames=125  PSNR=21.32 dB
+base/run_6.mp4 vs head_on/run_6.mp4  frames=125  PSNR=21.32 dB
+base/run_7.mp4 vs head_on/run_7.mp4  frames=125  PSNR=21.32 dB
+base/run_8.mp4 vs head_on/run_8.mp4  frames=125  PSNR=21.32 dB
+base/run_9.mp4 vs head_on/run_9.mp4  frames=125  PSNR=21.32 dB
+base/run_10.mp4 vs head_on/run_10.mp4  frames=125  PSNR=21.32 dB
+  head_on vs base: 10/10 pairs differ, mean PSNR 21.32 dB, min 21.32 dB, max 21.32 dB
+RESULT head_off: bit-identical to base for every pair
