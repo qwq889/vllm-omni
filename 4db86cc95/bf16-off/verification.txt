@@ -1,0 +1,7 @@
+cmp: identical
+4db86cc95e518f2758f9822f362562c005efc68c
+4516c9dca4b8d73283feb9faae735fe10551e29219d63243910a2c84928d7c02  archive/1217_090441/head_on/run_1.mp4
+4516c9dca4b8d73283feb9faae735fe10551e29219d63243910a2c84928d7c02  bf16-off/on.mp4
+  Stream #0:0[0x1](und): Video: h264 (Constrained Baseline) (avc1 / 0x31637661), yuv420p(progressive), 448x256, 677 kb/s, 12.50 fps, 12.50 tbr, 12800 tbn (default)
+  Stream #0:0(und): Video: wrapped_avframe, yuv420p(progressive), 448x256, q=2-31, 200 kb/s, 12.50 fps, 12.50 tbn (default)
+frame=  125 fps=0.0 q=-0.0 Lsize=N/A time=00:00:10.00 bitrate=N/A speed= 630x elapsed=0:00:00.01
