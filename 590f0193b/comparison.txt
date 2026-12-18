@@ -1,0 +1,8 @@
+ON vs archived ON cmp 1 reference SHA256 4516c9dca4b8d73283feb9faae735fe10551e29219d63243910a2c84928d7c02
+different RGB frames 125 / 125, PSNR dB 19.940408948522904
+ON vs previous guarded control cmp 0 reference SHA256 7ec1fff2b326c5cb0700bfc01ebe1387839f6f925866c69f444a02f0d6b7784b
+different RGB frames 0 / 125, PSNR dB inf
+OFF vs archived OFF cmp 0 reference SHA256 62b6611269b10b786831762282598c48dbc6322d0300f8cd2d223ef4d63bc357
+different RGB frames 0 / 125, PSNR dB inf
+ON vs OFF cmp 1 reference SHA256 62b6611269b10b786831762282598c48dbc6322d0300f8cd2d223ef4d63bc357
+different RGB frames 125 / 125, PSNR dB 22.24866381299408
