@@ -1,0 +1,5 @@
+Earlier isolated HCCL smoke test with the same Sinkhorn sources, before the OVL extension.
+rank 0 [('normal', 'accepted'), ('nan', 'rejected'), ('inf', 'rejected'), ('-inf', 'rejected'), ('empty_peer', 'rejected'), ('recovery', 'accepted')]
+rank 1 [('normal', 'accepted'), ('nan', 'rejected'), ('inf', 'rejected'), ('-inf', 'rejected'), ('empty_peer', 'rejected'), ('recovery', 'accepted')]
+rank 2 [('normal', 'accepted'), ('nan', 'rejected'), ('inf', 'rejected'), ('-inf', 'rejected'), ('empty_peer', 'rejected'), ('recovery', 'accepted')]
+rank 3 [('normal', 'accepted'), ('nan', 'rejected'), ('inf', 'rejected'), ('-inf', 'rejected'), ('empty_peer', 'rejected'), ('recovery', 'accepted')]

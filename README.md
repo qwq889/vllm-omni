@@ -1,3 +1,7 @@
+# [Latest measurements · 7bf5f3820 · per-forward Sinkhorn check](7bf5f3820/README.md)
+
+The results below cover the earlier dynamic guard at `590f0193b`.
+
 # MAGI-2 on Ascend 950DT · 2026-12-18
 
 Code [590f0193b](https://github.com/qwq889/vllm-omni/commit/590f0193b0759607e3e3ea5eda6c26598be60196) · 4 cards (0, 3, 5, 7), TP1/SP4, eager execution. CANN 9.3.0, torch 2.10.0, torch_npu 2.10.0.post4, Python 3.11.6. Both arms used the same local vLLM 0.32 compatibility changes. `compatibility.sha256` records the uncommitted diff digest and 13 file digests. The private patch itself is excluded, so a clean checkout with that wheel may need local adaptation.
