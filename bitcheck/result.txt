@@ -1,0 +1,7 @@
+=== 归档参考指纹:
+62b6611269b10b786831762282598c48dbc6322d0300f8cd2d223ef4d63bc357  /home/j00944320/data/bench_3phase/1217_090441/base/run_1.mp4
+62b6611269b10b786831762282598c48dbc6322d0300f8cd2d223ef4d63bc357  /home/j00944320/data/bench_3phase/1217_090441/head_off/run_1.mp4
+4516c9dca4b8d73283feb9faae735fe10551e29219d63243910a2c84928d7c02  /home/j00944320/data/bench_3phase/1217_090441/head_on/run_1.mp4
+head_on: IDENTICAL  sha256=4516c9dca4b8d73283feb9faae735fe10551e29219d63243910a2c84928d7c02  size=1013362
+OmniTiming] req=video_sync-afc629dbe6aca83a-82ccbd67 total=159.59s engine=159.59s stages=[0:159.59s]
+=== 完成

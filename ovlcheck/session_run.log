@@ -1,0 +1,22 @@
+=== launch 脚本守卫行位置检查:
+44:export MAGI2_ULYSSES_OVERLAP_CHECK=1
+45:exec "$PY" -c "from vllm.entrypoints.cli.main import main; main()" serve "$MODEL_PATH" --omni \
+[10:34:46] [head_on+check] 启动服务
+[10:40:44] health OK; 哨兵: 200 67.435350
+[10:43:24] 100 步轮 1: 200 160.065814
+[10:43:24] ✓ run1 sha=4516c9dca4b8d73283feb9faae735fe10551e29219d63243910a2c84928d7c02 (与归档一致)
+[10:46:05] 100 步轮 2: 200 161.207137
+[10:46:05] ✓ run2 sha=4516c9dca4b8d73283feb9faae735fe10551e29219d63243910a2c84928d7c02 (与归档一致)
+/data2/j00944320/ovlcheck_on.sh: line 13: 3107232 Killed                  ( bash "$OUT/launch_on_check.sh" ) > "$OUT/serve_head_on_check.log" 2>&1
+[10:46:10] 守卫开关痕迹(set -x): 2
+[10:46:10] 守卫 mismatch 告警: 0
+[10:46:10] === 峰值显存 (本会话, 卡 1/2/4/6)
+  card 0: peak 97953 MB / 98304 (99.6%)
+  card 1: peak 88217 MB / 98304 (89.7%)
+  card 2: peak 87666 MB / 98304 (89.2%)
+  card 3: peak 98134 MB / 98304 (99.8%)
+  card 4: peak 87524 MB / 98304 (89.0%)
+  card 5: peak 97421 MB / 98304 (99.1%)
+  card 6: peak 87684 MB / 98304 (89.2%)
+  card 7: peak 96621 MB / 98304 (98.3%)
+[10:46:10] === 完成

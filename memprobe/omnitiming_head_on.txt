@@ -1,0 +1,3 @@
+OmniTiming] req=video_sync-b53989843de5e11e-84045cac total=79.84s engine=79.84s stages=[0:79.84s]
+OmniTiming] req=video_sync-b7a665f834f13943-aa249f0b total=163.07s engine=163.07s stages=[0:163.07s]
+OmniTiming] req=video_sync-996ddaa370b2ec0b-8d48547e total=170.19s engine=170.19s stages=[0:170.19s]
