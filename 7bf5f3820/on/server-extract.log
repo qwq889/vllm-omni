@@ -1,0 +1,24 @@
+(APIServer pid=3004758) INFO 12-18 17:22:28 [serving_video.py:627] Applied extra_params: {'resolution': '272p'}
+(APIServer pid=3004758) INFO 12-18 17:22:28 [serving_video.py:670] Video sampling params: steps=11 guidance=None guidance_2=None seed=42
+(APIServer pid=3004758) INFO 12-18 17:23:36 [stats.py:1058] [OmniTiming] req=video_sync-95a39227847840e8-85ac0483 total=67.44s engine=67.44s stages=[0:67.44s]
+INFO:     localhost - "POST /v1/videos/sync HTTP/1.1" 200 OK
+(APIServer pid=3004758) INFO 12-18 17:23:36 [serving_video.py:627] Applied extra_params: {'resolution': '272p'}
+(APIServer pid=3004758) INFO 12-18 17:23:36 [serving_video.py:670] Video sampling params: steps=100 guidance=None guidance_2=None seed=42
+(APIServer pid=3004758) INFO 12-18 17:26:14 [stats.py:1058] [OmniTiming] req=video_sync-bb233f55f8933662-97e945fc total=158.19s engine=158.19s stages=[0:158.19s]
+INFO:     localhost - "POST /v1/videos/sync HTTP/1.1" 200 OK
+(APIServer pid=3004758) INFO 12-18 17:26:15 [serving_video.py:627] Applied extra_params: {'resolution': '272p'}
+(APIServer pid=3004758) INFO 12-18 17:26:15 [serving_video.py:670] Video sampling params: steps=100 guidance=None guidance_2=None seed=42
+(APIServer pid=3004758) INFO 12-18 17:28:54 [stats.py:1058] [OmniTiming] req=video_sync-b5ad10463089ead2-91e11ce6 total=159.39s engine=159.39s stages=[0:159.39s]
+INFO:     localhost - "POST /v1/videos/sync HTTP/1.1" 200 OK
+(APIServer pid=3004758) INFO 12-18 17:28:54 [serving_video.py:627] Applied extra_params: {'resolution': '272p'}
+(APIServer pid=3004758) INFO 12-18 17:28:54 [serving_video.py:670] Video sampling params: steps=100 guidance=None guidance_2=None seed=42
+(APIServer pid=3004758) INFO 12-18 17:31:34 [stats.py:1058] [OmniTiming] req=video_sync-a30a5c4f20bff3a8-ba8a1f34 total=159.36s engine=159.36s stages=[0:159.36s]
+INFO:     localhost - "POST /v1/videos/sync HTTP/1.1" 200 OK
+(APIServer pid=3004758) INFO 12-18 17:31:34 [serving_video.py:627] Applied extra_params: {'resolution': '272p'}
+(APIServer pid=3004758) INFO 12-18 17:31:34 [serving_video.py:670] Video sampling params: steps=100 guidance=None guidance_2=None seed=42
+(APIServer pid=3004758) INFO 12-18 17:34:14 [stats.py:1058] [OmniTiming] req=video_sync-b11dcfb346b54fea-99fd27de total=160.06s engine=160.06s stages=[0:160.06s]
+INFO:     localhost - "POST /v1/videos/sync HTTP/1.1" 200 OK
+(APIServer pid=3004758) INFO 12-18 17:34:14 [serving_video.py:627] Applied extra_params: {'resolution': '272p'}
+(APIServer pid=3004758) INFO 12-18 17:34:14 [serving_video.py:670] Video sampling params: steps=100 guidance=None guidance_2=None seed=42
+(APIServer pid=3004758) INFO 12-18 17:36:53 [stats.py:1058] [OmniTiming] req=video_sync-9599c40508101240-8f182454 total=158.84s engine=158.84s stages=[0:158.84s]
+INFO:     localhost - "POST /v1/videos/sync HTTP/1.1" 200 OK
