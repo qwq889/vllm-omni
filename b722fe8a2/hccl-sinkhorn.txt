@@ -1,0 +1,26 @@
+Four-NPU HCCL, all eight settings enabled. Local time UTC+08:00. Filtered server events.
+FAILTEST rank=1 entering Sinkhorn vote
+FAILTEST rank=3 entering Sinkhorn vote
+FAILTEST rank=0 entering Sinkhorn vote
+FAILTEST rank=2 raising output projection OOM
+(DiffusionWorker_SP2) ERROR 12-19 10:35:50 [sinkhorn_check.py:55] MAGI-2 forward or Sinkhorn vote failed on rank 2
+(DiffusionWorker_SP2) ERROR 12-19 10:35:50 [sinkhorn_check.py:55] torch.OutOfMemoryError: FAILTEST injected output projection OOM
+(DiffusionWorker_SP2) INFO 12-19 10:35:50 [diffusion_worker.py:2483] Worker 2: Shutdown signal received, starting cleanup.
+(DiffusionWorker_SP0) ERROR 12-19 10:35:50 [sinkhorn_check.py:55] MAGI-2 forward or Sinkhorn vote failed on rank 0
+(DiffusionWorker_SP1) ERROR 12-19 10:35:50 [sinkhorn_check.py:55] MAGI-2 forward or Sinkhorn vote failed on rank 1
+(DiffusionWorker_SP3) ERROR 12-19 10:35:50 [sinkhorn_check.py:55] MAGI-2 forward or Sinkhorn vote failed on rank 3
+(DiffusionWorker_SP0) INFO 12-19 10:35:50 [diffusion_worker.py:2483] Worker 0: Shutdown signal received, starting cleanup.
+(DiffusionWorker_SP1) INFO 12-19 10:35:50 [diffusion_worker.py:2483] Worker 1: Shutdown signal received, starting cleanup.
+(DiffusionWorker_SP3) INFO 12-19 10:35:50 [diffusion_worker.py:2483] Worker 3: Shutdown signal received, starting cleanup.
+(APIServer) ERROR 12-19 10:35:56 [multiproc_executor.py:462] Diffusion worker(s) died unexpectedly: ['DiffusionWorker-2(exitcode=70)']
+INFO:     localhost - "POST /v1/videos/sync HTTP/1.1" 500 Internal Server Error
+
+Client and health check
+Starting isolated test 2026-12-19T10:32:55+08:00
+Warmup with fault 2026-12-19T10:34:51+08:00
+curl: (22) The requested URL returned error: 500
+500 69.718963
+curl status 22
+Request returned 2026-12-19T10:36:01+08:00
+Service unavailable 2026-12-19T10:36:01+08:00
+End test 2026-12-19T10:36:09+08:00

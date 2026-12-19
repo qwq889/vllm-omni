@@ -1,4 +1,6 @@
-# [Latest measurements · 7bf5f3820 · per-forward Sinkhorn check](7bf5f3820/README.md)
+# [Latest measurements · b722fe8a2 · distributed failure handling](b722fe8a2/README.md)
+
+# [Previous measurements · 7bf5f3820 · per-forward Sinkhorn check](7bf5f3820/README.md)
 
 The results below cover the earlier dynamic guard at `590f0193b`.
 
