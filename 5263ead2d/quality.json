@@ -1,0 +1,212 @@
+{
+  "panda": {
+    "streams": {
+      "A": {
+        "sha256": "62b6611269b10b786831762282598c48dbc6322d0300f8cd2d223ef4d63bc357",
+        "frames": 125,
+        "samples": 441000,
+        "start_s": [
+          0.0,
+          0.0
+        ],
+        "end_s": [
+          10.0,
+          9.999999501133786
+        ],
+        "pcm_sha256": "9731f4195d3ded4c455e9de3b2ff217814c526310cb4bb8d32f1c762641bfabb"
+      },
+      "B": {
+        "sha256": "a0e58ecc65681534285e36dfd7d63c1298663695039de7324243aa3cff8065d7",
+        "frames": 125,
+        "samples": 441000,
+        "start_s": [
+          0.0,
+          0.0
+        ],
+        "end_s": [
+          10.0,
+          9.999999501133786
+        ],
+        "pcm_sha256": "b4f72cfa8d389c2b2e7d3557432d2e87dcc57f5803806987b6f66f9169147fbf"
+      },
+      "C": {
+        "sha256": "4516c9dca4b8d73283feb9faae735fe10551e29219d63243910a2c84928d7c02",
+        "frames": 125,
+        "samples": 441000,
+        "start_s": [
+          0.0,
+          0.0
+        ],
+        "end_s": [
+          10.0,
+          9.999999501133786
+        ],
+        "pcm_sha256": "5048651794410279dfe40b5d06b8b374e0913567f7afd8236a31415821b94242"
+      }
+    },
+    "AB": {
+      "rgb_psnr_db": 20.03605482277592,
+      "ssim": 0.848259,
+      "audio_snr_db": 8.444080573816892,
+      "audio_level_delta_db": 0.088473580912937,
+      "different_frames": 125,
+      "parity": false
+    },
+    "AC": {
+      "rgb_psnr_db": 21.32412836353151,
+      "ssim": 0.894149,
+      "audio_snr_db": 7.851690596756336,
+      "audio_level_delta_db": 0.060499497745418844,
+      "different_frames": 125,
+      "parity": false
+    },
+    "BC": {
+      "rgb_psnr_db": 24.16015466671326,
+      "ssim": 0.912618,
+      "audio_snr_db": 15.556131536332572,
+      "audio_level_delta_db": -0.027974083167517788,
+      "different_frames": 125,
+      "parity": false
+    }
+  },
+  "city": {
+    "streams": {
+      "A": {
+        "sha256": "e0fe54ef510fa51cd4a003282cbdb7cbd5b40371b420c055df015bb500602917",
+        "frames": 125,
+        "samples": 441000,
+        "start_s": [
+          0.0,
+          0.0
+        ],
+        "end_s": [
+          10.0,
+          9.999999501133786
+        ],
+        "pcm_sha256": "0d49f014c890993f2fbc5fc53cd0ec957d0570a718bfd7a0beb71115331bdd67"
+      },
+      "B": {
+        "sha256": "2956779b3f7d133b0b29f6ca8b0f6ebc475b9e0c29f88fe5534dd2dfeaadb5a5",
+        "frames": 125,
+        "samples": 441000,
+        "start_s": [
+          0.0,
+          0.0
+        ],
+        "end_s": [
+          10.0,
+          9.999999501133786
+        ],
+        "pcm_sha256": "5a21ad080502ce92ffb6ad5c5239ded2bb674321feba4b8e34ac335d7428d4c4"
+      },
+      "C": {
+        "sha256": "3336478a6e9bdb296024bba296678d7ddbb819b8fc49f5e14fefbbccd08991c5",
+        "frames": 125,
+        "samples": 441000,
+        "start_s": [
+          0.0,
+          0.0
+        ],
+        "end_s": [
+          10.0,
+          9.999999501133786
+        ],
+        "pcm_sha256": "a4d90c7dc3124ff63b100383b4041f70a49a0349a75e4e515f060d5e0b011293"
+      }
+    },
+    "AB": {
+      "rgb_psnr_db": 17.865106998013445,
+      "ssim": 0.715287,
+      "audio_snr_db": 10.028320989027774,
+      "audio_level_delta_db": 0.03845510096517245,
+      "different_frames": 125,
+      "parity": false
+    },
+    "AC": {
+      "rgb_psnr_db": 16.0162379081562,
+      "ssim": 0.608308,
+      "audio_snr_db": 5.15614614996299,
+      "audio_level_delta_db": -0.205801926791987,
+      "different_frames": 125,
+      "parity": false
+    },
+    "BC": {
+      "rgb_psnr_db": 16.52452387056201,
+      "ssim": 0.638088,
+      "audio_snr_db": 4.999587556535631,
+      "audio_level_delta_db": -0.24425702775715905,
+      "different_frames": 125,
+      "parity": false
+    }
+  },
+  "sea": {
+    "streams": {
+      "A": {
+        "sha256": "818839f849b4e63ed150280fbad6151ee77154fcdb36ef03242cfe17d813d18b",
+        "frames": 125,
+        "samples": 441000,
+        "start_s": [
+          0.0,
+          0.0
+        ],
+        "end_s": [
+          10.0,
+          9.999999501133786
+        ],
+        "pcm_sha256": "541eeb3361ba211e4210b8946a8296eabe1711401632a5ff27d23a02b3569dae"
+      },
+      "B": {
+        "sha256": "bef9249f365cfbd35de9d15bce5986516c292a0f7f077127272e3c562d17c9bf",
+        "frames": 125,
+        "samples": 441000,
+        "start_s": [
+          0.0,
+          0.0
+        ],
+        "end_s": [
+          10.0,
+          9.999999501133786
+        ],
+        "pcm_sha256": "28968a6ad249580b6adf2cb431292e4ec0951dcd9800e08cbf0436cf4ad11d5a"
+      },
+      "C": {
+        "sha256": "01ab2901d2de711928a1e485b3068e7b7936fdc2f32deb217ca8a6c51b93a229",
+        "frames": 125,
+        "samples": 441000,
+        "start_s": [
+          0.0,
+          0.0
+        ],
+        "end_s": [
+          10.0,
+          9.999999501133786
+        ],
+        "pcm_sha256": "b35479ef8cb6821ad33b3297d02aebf7244b53e0bad659fd2218c314cb1793f7"
+      }
+    },
+    "AB": {
+      "rgb_psnr_db": 25.345468620015332,
+      "ssim": 0.954385,
+      "audio_snr_db": 19.549942293539864,
+      "audio_level_delta_db": 0.02991351904940235,
+      "different_frames": 125,
+      "parity": false
+    },
+    "AC": {
+      "rgb_psnr_db": 26.699991798104282,
+      "ssim": 0.959543,
+      "audio_snr_db": 22.161223954091827,
+      "audio_level_delta_db": -0.025742349814075118,
+      "different_frames": 125,
+      "parity": false
+    },
+    "BC": {
+      "rgb_psnr_db": 23.20742882692678,
+      "ssim": 0.938936,
+      "audio_snr_db": 19.059046704693515,
+      "audio_level_delta_db": -0.05565586886347667,
+      "different_frames": 125,
+      "parity": false
+    }
+  }
+}

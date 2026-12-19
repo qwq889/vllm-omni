@@ -1,4 +1,6 @@
-# [Latest measurements · b722fe8a2 · distributed failure handling](b722fe8a2/README.md)
+# [Latest measurements · 5263ead2d · input packing failure and Sinkhorn ablation](5263ead2d/README.md)
+
+# [Previous measurements · b722fe8a2 · distributed failure handling](b722fe8a2/README.md)
 
 # [Previous measurements · 7bf5f3820 · per-forward Sinkhorn check](7bf5f3820/README.md)
 

@@ -1,0 +1,21 @@
+Four-NPU HCCL, C configuration. Filtered server events UTC+08:00.
+FAILTEST rank=1 packing
+FAILTEST rank=3 packing
+FAILTEST rank=2 raising input packing OOM
+(DiffusionWorker_SP2) ERROR 12-19 11:10:50 [sinkhorn_check.py:38] MAGI-2 sampling step failed on rank 2
+(DiffusionWorker_SP2) ERROR 12-19 11:10:50 [sinkhorn_check.py:38] torch.OutOfMemoryError: FAILTEST injected input packing OOM
+(DiffusionWorker_SP2) INFO 12-19 11:10:50 [diffusion_worker.py:2483] Worker 2: Shutdown signal received, starting cleanup.
+FAILTEST rank=0 packing
+(APIServer) ERROR 12-19 11:10:56 [multiproc_executor.py:462] Diffusion worker(s) died unexpectedly: ['DiffusionWorker-2(exitcode=70)']
+(APIServer) INFO 12-19 11:11:53 [multiproc_executor.py:122] Diffusion worker exit codes: [(1778832, 124), (1778833, 124), (1778834, 70), (1778835, 124)]
+INFO:     localhost - "POST /v1/videos/sync HTTP/1.1" 500 Internal Server Error
+
+Client and health check
+Starting isolated test 2026-12-19T11:07:33+08:00
+Warmup with fault 2026-12-19T11:10:04+08:00
+curl: (22) The requested URL returned error: 500
+500 108.425243
+curl status 22
+Request returned 2026-12-19T11:11:53+08:00
+Service unavailable 2026-12-19T11:11:53+08:00
+End test 2026-12-19T11:12:01+08:00

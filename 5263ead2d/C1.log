@@ -1,0 +1,20 @@
+(APIServer) INFO 12-19 11:29:48 [serving_video.py:627] Applied extra_params: {'resolution': '272p'}
+(APIServer) INFO 12-19 11:29:48 [serving_video.py:670] Video sampling params: steps=11 guidance=None guidance_2=None seed=42
+(APIServer) INFO 12-19 11:31:07 [stats.py:1058] [OmniTiming] req=video_sync-927672f458073873-83052493 total=79.35s engine=79.35s stages=[0:79.35s]
+INFO:     localhost - "POST /v1/videos/sync HTTP/1.1" 200 OK
+(APIServer) INFO 12-19 11:31:08 [serving_video.py:627] Applied extra_params: {'resolution': '272p'}
+(APIServer) INFO 12-19 11:31:08 [serving_video.py:670] Video sampling params: steps=100 guidance=None guidance_2=None seed=42
+(APIServer) INFO 12-19 11:33:46 [stats.py:1058] [OmniTiming] req=video_sync-964791ddcd425a23-9274d1f0 total=158.60s engine=158.60s stages=[0:158.60s]
+INFO:     localhost - "POST /v1/videos/sync HTTP/1.1" 200 OK
+(APIServer) INFO 12-19 11:33:47 [serving_video.py:627] Applied extra_params: {'resolution': '272p'}
+(APIServer) INFO 12-19 11:33:47 [serving_video.py:670] Video sampling params: steps=100 guidance=None guidance_2=None seed=42
+(APIServer) INFO 12-19 11:36:27 [stats.py:1058] [OmniTiming] req=video_sync-aea14b273c25fd46-8e2a2722 total=160.54s engine=160.54s stages=[0:160.54s]
+INFO:     localhost - "POST /v1/videos/sync HTTP/1.1" 200 OK
+(APIServer) INFO 12-19 11:36:28 [serving_video.py:627] Applied extra_params: {'resolution': '272p'}
+(APIServer) INFO 12-19 11:36:28 [serving_video.py:670] Video sampling params: steps=100 guidance=None guidance_2=None seed=42
+(APIServer) INFO 12-19 11:39:08 [stats.py:1058] [OmniTiming] req=video_sync-8730b12934212c57-8c431fe2 total=160.54s engine=160.54s stages=[0:160.54s]
+INFO:     localhost - "POST /v1/videos/sync HTTP/1.1" 200 OK
+(APIServer) INFO 12-19 11:39:08 [serving_video.py:627] Applied extra_params: {'resolution': '272p'}
+(APIServer) INFO 12-19 11:39:08 [serving_video.py:670] Video sampling params: steps=100 guidance=None guidance_2=None seed=42
+(APIServer) INFO 12-19 11:41:47 [stats.py:1058] [OmniTiming] req=video_sync-88e0c625fe671f82-ab64a30a total=158.32s engine=158.32s stages=[0:158.32s]
+INFO:     localhost - "POST /v1/videos/sync HTTP/1.1" 200 OK
