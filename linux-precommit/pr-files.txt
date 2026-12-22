@@ -1,0 +1,15 @@
+recipes/SandAI/MAGI-2-preview-NPU.md
+tests/diffusion/models/magi2/test_mhc_fast_path_guards.py
+tests/diffusion/models/magi2/test_npu_layers.py
+vllm_omni/config/environment_variable_inventory.py
+vllm_omni/diffusion/models/magi2/attention.py
+vllm_omni/diffusion/models/magi2/common_layers.py
+vllm_omni/diffusion/models/magi2/configuration_magi2.py
+vllm_omni/diffusion/models/magi2/layers/__init__.py
+vllm_omni/diffusion/models/magi2/layers/npu/__init__.py
+vllm_omni/diffusion/models/magi2/layers/npu/mhc.py
+vllm_omni/diffusion/models/magi2/layers/npu/normalization.py
+vllm_omni/diffusion/models/magi2/modeling_magi2.py
+vllm_omni/diffusion/models/magi2/pipeline_magi2.py
+vllm_omni/diffusion/models/magi2/sampler_magi2.py
+vllm_omni/diffusion/models/magi2/sinkhorn_check.py

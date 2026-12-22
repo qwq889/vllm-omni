@@ -1,0 +1,32 @@
+{
+  "head": {
+    "sha": "5b683d2a94da2b27910c659921b5a4adc6211a35",
+    "exit": 1,
+    "hooks": {
+      "Passed": 24,
+      "Failed": 5
+    },
+    "changed": 947,
+    "diff_sha256": "b7c696708cf7a9b504402f6f01b248f781da8994461dfa5a1237f8065f7c70c2"
+  },
+  "base": {
+    "sha": "d3243b4be656ae30b1fc97c54d41cffb9bf4ed3a",
+    "exit": 1,
+    "hooks": {
+      "Passed": 24,
+      "Failed": 5
+    },
+    "changed": 947,
+    "diff_sha256": "b7c696708cf7a9b504402f6f01b248f781da8994461dfa5a1237f8065f7c70c2"
+  },
+  "focus": {
+    "sha": "5b683d2a94da2b27910c659921b5a4adc6211a35",
+    "exit": 0,
+    "hooks": {
+      "Passed": 21,
+      "Skipped": 8
+    },
+    "changed": 0,
+    "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

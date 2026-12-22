@@ -1,6 +1,10 @@
 # MAGI-2 Preview · Ascend 950DT · 2026-12-22
 
-[PR #12347](https://github.com/vllm-project/vllm-omni/pull/12347) · [Tested tree](https://github.com/qwq889/vllm-omni/commit/e1c5075cbbf32192826a143fb716166df988c593) · [Flags](flags.json) · [Prompts](prompts.txt)
+[PR #12347](https://github.com/vllm-project/vllm-omni/pull/12347) · [Benchmark revision](https://github.com/qwq889/vllm-omni/commit/e1c5075cbbf32192826a143fb716166df988c593) · [Flags](flags.json) · [Prompts](prompts.txt)
+
+## Linux pre-commit comparison
+
+[Logs, file lists and verification](linux-precommit/README.md) · Head 5b683d2a9 and upstream d3243b4be each had 24 passes and the same five failing hooks. The 15-file PR run had 21 passes, eight no-match skips and zero failures.
 
 ## Original outputs
 
