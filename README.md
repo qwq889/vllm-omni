@@ -4,7 +4,7 @@
 
 ## Current numerical and safety checks
 
-[38334762b results, FP64 attribution and replay instructions](accuracy-38334762b/README.md) · All performance figures and original videos below use e1c5075cb.
+[38334762b results, FP64 attribution and replay instructions](accuracy-38334762b/README.md) · [Three-scene operator and audio/video results](scenes-38334762b/README.md). All performance figures use e1c5075cb.
 
 ## Linux pre-commit comparison
 
@@ -12,15 +12,15 @@
 
 ## Original outputs
 
-Each file is the original generated MP4 with its stereo audio, before scaling or composition. Open or download each clip directly. The panda row uses the first measured request in each group. A0 has identical bytes to A. The profiled A and G outputs also match their respective originals. City is the rainy tram and sea is the rocky coast. No G runs were collected for city or sea.
+Each file is the original generated MP4 with its stereo audio, before scaling or composition. Open or download each clip directly. The panda row uses the first measured request in each group. A0 has identical bytes to A. The profiled A and G outputs also match their respective originals. City is the rainy tram and sea is the rocky coast. The G city and sea clips are additional instrumented runs of 38334762b. The other 19 clips are from e1c5075cb.
 
 | Prompt | A · off | B · PRE | C · POST | D · Sinkhorn | E · BF16 RMSNorm | F · overlap | G · all five |
 |---|---|---|---|---|---|---|---|
 | panda | [MP4](originals/A/panda.mp4) · [SHA-256](videos/A/panda.sha256) | [MP4](originals/B/panda.mp4) · [SHA-256](videos/B/panda.sha256) | [MP4](originals/C/panda.mp4) · [SHA-256](videos/C/panda.sha256) | [MP4](originals/D/panda.mp4) · [SHA-256](videos/D/panda.sha256) | [MP4](originals/E/panda.mp4) · [SHA-256](videos/E/panda.sha256) | [MP4](originals/F/panda.mp4) · [SHA-256](videos/F/panda.sha256) | [MP4](originals/G/panda.mp4) · [SHA-256](videos/G/panda.sha256) |
-| city | [MP4](originals/A/city.mp4) · [SHA-256](videos/A/city.sha256) | [MP4](originals/B/city.mp4) · [SHA-256](videos/B/city.sha256) | [MP4](originals/C/city.mp4) · [SHA-256](videos/C/city.sha256) | [MP4](originals/D/city.mp4) · [SHA-256](videos/D/city.sha256) | [MP4](originals/E/city.mp4) · [SHA-256](videos/E/city.sha256) | [MP4](originals/F/city.mp4) · [SHA-256](videos/F/city.sha256) | Not run |
-| sea | [MP4](originals/A/sea.mp4) · [SHA-256](videos/A/sea.sha256) | [MP4](originals/B/sea.mp4) · [SHA-256](videos/B/sea.sha256) | [MP4](originals/C/sea.mp4) · [SHA-256](videos/C/sea.sha256) | [MP4](originals/D/sea.mp4) · [SHA-256](videos/D/sea.sha256) | [MP4](originals/E/sea.mp4) · [SHA-256](videos/E/sea.sha256) | [MP4](originals/F/sea.mp4) · [SHA-256](videos/F/sea.sha256) | Not run |
+| city | [MP4](originals/A/city.mp4) · [SHA-256](videos/A/city.sha256) | [MP4](originals/B/city.mp4) · [SHA-256](videos/B/city.sha256) | [MP4](originals/C/city.mp4) · [SHA-256](videos/C/city.sha256) | [MP4](originals/D/city.mp4) · [SHA-256](videos/D/city.sha256) | [MP4](originals/E/city.mp4) · [SHA-256](videos/E/city.sha256) | [MP4](originals/F/city.mp4) · [SHA-256](videos/F/city.sha256) | [MP4](originals/G/city.mp4) · [SHA-256](scenes-38334762b/media.sha256) |
+| sea | [MP4](originals/A/sea.mp4) · [SHA-256](videos/A/sea.sha256) | [MP4](originals/B/sea.mp4) · [SHA-256](videos/B/sea.sha256) | [MP4](originals/C/sea.mp4) · [SHA-256](videos/C/sea.sha256) | [MP4](originals/D/sea.mp4) · [SHA-256](videos/D/sea.sha256) | [MP4](originals/E/sea.mp4) · [SHA-256](videos/E/sea.sha256) | [MP4](originals/F/sea.mp4) · [SHA-256](videos/F/sea.sha256) | [MP4](originals/G/sea.mp4) · [SHA-256](scenes-38334762b/media.sha256) |
 
-All clips use seed 42, 100 steps, 448×256, 125 frames at 12.5 fps and 10 seconds of 44.1 kHz stereo. [Prompts](prompts.txt) · [Settings](flags.json) · [Code](https://github.com/qwq889/vllm-omni/commit/e1c5075cbbf32192826a143fb716166df988c593). See the comparisons below for synchronized views.
+All clips use seed 42, 100 steps, 448×256, 125 frames at 12.5 fps and 10 seconds of 44.1 kHz stereo. [Prompts](prompts.txt) · [Settings](flags.json) · [Benchmark code](https://github.com/qwq889/vllm-omni/commit/e1c5075cbbf32192826a143fb716166df988c593). See the comparisons below for synchronized views.
 
 ## Side-by-side videos
 
@@ -93,4 +93,4 @@ HCCL intervals inside Ulysses only (excluding MoE) totaled 44.200 → 44.462 ms.
 
 #### Output checks
 
-Each configuration reproduced its own panda MP4 across the five runs. Profiled A and G also matched their respective unprofiled outputs byte for byte. BF16 RMSNorm alone and OVL alone matched A across panda, rainy tram and sea. PRE, POST and Sinkhorn individually changed outputs. For G vs A0 on panda, RGB PSNR was 17.25 dB, SSIM 0.6113 and audio SNR 6.78 dB. These signal metrics do not establish perceptual equivalence. G was only tested on panda in this comparison.
+Each configuration reproduced its own panda MP4 across the five runs. Profiled A and G also matched their respective unprofiled outputs byte for byte. BF16 RMSNorm alone and OVL alone matched A across panda, rainy tram and sea. PRE, POST and Sinkhorn individually changed outputs. For G vs A0 on panda, RGB PSNR was 17.25 dB, SSIM 0.6113 and audio SNR 6.78 dB. These signal metrics do not establish perceptual equivalence. This historical benchmark used panda for G. See the [separate three-scene replay](scenes-38334762b/README.md) for the expanded comparison.
