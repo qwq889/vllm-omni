@@ -2,6 +2,21 @@
 
 [PR #12347](https://github.com/vllm-project/vllm-omni/pull/12347) · [Tested tree](https://github.com/qwq889/vllm-omni/commit/e1c5075cbbf32192826a143fb716166df988c593) · [Flags](flags.json) · [Prompts](prompts.txt)
 
+## Side-by-side videos
+
+[Watch or download the 60-second reel](comparisons/00-MAGI2-comparisons.mp4). Each link below opens a separate 10-second MP4. Use Download raw file if the browser does not preview MP4s.
+
+| Reel start | Left / right | Enabled on the right |
+|---|---|---|
+| 00:00 | A0 / G | [All five](comparisons/01-Off-vs-All-on.mp4) |
+| 00:10 | A / B | [mHC PRE](comparisons/02-Off-vs-PRE.mp4) |
+| 00:20 | A / C | [mHC POST](comparisons/03-Off-vs-POST.mp4) |
+| 00:30 | A / D | [Sinkhorn](comparisons/04-Off-vs-Sinkhorn.mp4) |
+| 00:40 | A / E | [BF16 RMSNorm](comparisons/05-Off-vs-RMSNorm-BF16.mp4) |
+| 00:50 | A / F | [Ulysses overlap](comparisons/06-Off-vs-OVL.mp4) |
+
+The left pane always has all five options off. Only the first pair enables all five on the right. Each remaining pair enables one option. A0 and A have identical panda MP4s. Track 1 is the left audio (default), track 2 the right. The six clips copy the original audio tracks and the reel uses re-encoded AAC. The 125 frames per pair are aligned and scaled 2× with labels outside the source frames. Use the original MP4s for numerical comparisons. E and F each matched A byte for byte before compositing. The split screens illustrate output differences at equal playback speed, not generation speed.
+
 ## Reproduce the analysis
 
 Run `python3 verify.py` from the checkout with Python 3.10+ and assertions enabled. It checks SHA-256 digests, reassembles 19 MP4s from 13 distinct bitstreams, verifies timed outputs against their digests, recomputes timing summaries and checks per-layer overlap and kernel counts. Repeated identical outputs share one set of parts. Open `out/<group>/<scene>.mp4` and `profile/OVL.html` locally. No external resources are required. Optionally run `python3 quality.py` with NumPy and FFmpeg for signal comparisons, and `cd profile && python3 stats.py A G` for device summaries.
