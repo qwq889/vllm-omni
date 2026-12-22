@@ -1,0 +1,16 @@
+id,scene,group,prompt,structure,motion,audio_naturalness,sound_events,av_sync,sha256,observation
+city1,city,B,4,3,3,NA,NA,NA,21118ca2ad778bd64f8b6639e55389dc5f99479f4f47a8ff6932d4445f3a4d31,5.5–9.5 s. Bell-like rooftop silhouettes move while the ends of the tram stay nearly fixed.
+city2,city,A,4,3,3,NA,NA,NA,ed5d001e95b11df3419f4a4624b9e028de23b966f107e467890018c0434042e8,2.8–4.8 s. Light slides along the windows and door frames tilt. The turn looks like a sideways glide.
+city3,city,C,4,3,3,NA,NA,NA,e2cad8dda3e8f4e18915348f1e9c306c65235359a8c4ddcadfc9acf38c2ddb58,4.4–8.0 s. The pantograph stretches. The direction of travel and tail are hard to track.
+city4,city,D,4,2,2,NA,NA,NA,bc032f6ec505423a576d51f738c580dfaf76434c6423f33eb0a75c7343fe8665,3.5–5.0 s. A second cab-like shape appears on the left and a seam shifts to the middle. Check for a passing second tram.
+city5,city,G,4,4,3,NA,NA,NA,8b68164dbe80efb54efbc99fcf6b9361bbf252b219e72a2c701982f1c874dd68,4.4–7.9 s. Clear door frames. The left end shortens then extends during the turn.
+panda1,panda,D,4,4,4,NA,NA,NA,f148acbac33d2b79dcd947b065c275c68a384d6e7d88c6d6a507c9d6dd8a5af9,5.5–7.5 s. Smooth head lift and return. A thin strand remains between mouth and cup. Paris is not clearly identifiable.
+panda2,panda,C,4,3,4,NA,NA,NA,facea389df3ed68afdf66bc6bd6168f5c5752471423e6ae524e67eabe572c72c,5.5–6.8 s. The mouth-to-cup strand thickens and curves like a ribbon. Face and background remain stable.
+panda3,panda,G,4,4,4,NA,NA,NA,744b21e0da5cd25753a6f9987a7186e96d30ac0496f489fa88cc13929c17c75a,"5.5–7.5 s. Mouth separates from cup on head lift. Clear expression, slightly ambiguous sip."
+panda4,panda,B,4,4,4,NA,NA,NA,2b0e2371c8e78bc8489edff9e496215c8071c2facd7124185b48826064cad4ca,5.5–7.5 s. The strand stretches as the head lifts. Cup and face stable. Eyes close around 8–9 s.
+panda5,panda,A,4,4,4,NA,NA,NA,258c1f32dc2284eca5c08dd10966a4b790b038b6f69615135988afeb424a74fe,5.5–7.5 s. Slight stretching at the cup. Stable setting and smooth expression change.
+sea1,sea,D,5,4,4,NA,NA,NA,e81fc5946ee4f1717ecd97b6d7761645fcc522bf932ada4da277da7ad933f83c,Spray rises near 6 s. Near bird wings blur at 7.2–8.6 s. Stable shoreline.
+sea2,sea,A,5,4,4,NA,NA,NA,6f06d26155acd0dcdb421eb18cd3ac8ede55a09265e4f462f44243177a750d1b,Spray rises on the right near 6 s. Several birds cross at 7.2–8.6 s with slight foreground blur.
+sea3,sea,C,5,4,4,NA,NA,NA,b3a28d4a99b81a17a0d322977231ef7a6574fbdd60a88ed5ba3dc7a5f20b26d5,"6–8.6 s. Depth between spray and birds. Soft foreground bird silhouette, stable shot."
+sea4,sea,B,5,3,3,NA,NA,NA,4872c9362a3c5c36cecc385976f83bfa0dbad25b4655edde355a27fdd4537f05,7.2–7.8 s. Right bird fades into spray and overlaps another silhouette. Possible occlusion.
+sea5,sea,G,5,4,4,NA,NA,NA,8e784ba935443639e438d4803668d0c34b40a2f51455461956a9f5e68fbd6c3a,6–8.6 s. Wave followed by seabirds. Foreground blur with stable wide composition.

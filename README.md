@@ -2,7 +2,11 @@
 
 [PR #12347](https://github.com/vllm-project/vllm-omni/pull/12347) · [Benchmark revision](https://github.com/qwq889/vllm-omni/commit/e1c5075cbbf32192826a143fb716166df988c593) · [Flags](flags.json) · [Prompts](prompts.txt)
 
-## Current numerical and safety checks
+## Preliminary model review
+
+[15 distinct videos, model scores and objective audio checks](model-review/README.md) · Visual ratings only. No human panel or listening tests. The latest code change 67049d47c is documentation only.
+
+## Numerical and safety checks
 
 [38334762b results, FP64 attribution and replay instructions](accuracy-38334762b/README.md) · [Three-scene operator and audio/video results](scenes-38334762b/README.md). All performance figures use e1c5075cb.
 
