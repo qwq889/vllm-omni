@@ -1,0 +1,158 @@
+diff --git a/recipes/SandAI/MAGI-2-preview-NPU.md b/recipes/SandAI/MAGI-2-preview-NPU.md
+index 73012831fae4d5dd0abc8735077d0ebdff1f500f..de77559a84487492e364096019c4a9ae8e6c7df8 100644
+--- a/recipes/SandAI/MAGI-2-preview-NPU.md
++++ b/recipes/SandAI/MAGI-2-preview-NPU.md
+@@ -43,7 +43,21 @@ fallbacks. All ranks in a replica must agree.
+ 
+ All paths below default to off. Start with the resident BF16 eager profile
+ above (TP1, DP1, CFG1, Ulysses SP4). Enable one path at a time and compare
+-latency and generated video quality against the same revision with flags off.
++latency, video and audio against the same revision with all five options off.
++
++**Quality warning.** Treat mHC PRE, mHC POST and Sinkhorn as experimental
++approximations. Each can change both the generated video and the soundtrack.
++Keep all three off for quality-sensitive deployments until you have evaluated
++representative prompts and seeds. Neither lossless output nor perceptual
++equivalence has been established. Closer agreement with FP64 for individual
++PRE and POST operations does not establish end-to-end quality.
++
++Across three test prompts, none of the 12 comparisons against all-off
++(PRE alone, POST alone, Sinkhorn alone or all five together) met all three
++exploratory signal thresholds. These thresholds measure similarity and cannot
++determine which output people prefer. BF16 RMSNorm alone and Ulysses overlap
++alone each reproduced the all-off MP4 byte for byte on these three prompts.
++That observation is limited to the tested inputs and software stack.
+ 
+ | Startup setting | Effect and prerequisites |
+ | --- | --- |
+@@ -104,6 +118,12 @@ HCCL error or turn off overlap before restarting the replica.
+ The optional paths above are scoped to this
+ resident profile. DP4 and DP2/SP2 AllGather offload are tested with flags off.
+ 
++At startup, MAGI-2 on NPU rejects mHC PRE with AllGather distributed layer-wise
++offload (DLO). The FP32 projection cache lives outside the offloaded parameters
++and can remain on device after layer eviction. Set `mhc_pre` to false in the
++pipeline configuration or unset `MAGI2_NPU_MHC_PRE` if using environment
++variables. Use resident weights to enable PRE.
++
+ ## References
+ 
+ - [Official model card](https://huggingface.co/sand-ai/MAGI-2-preview)
+diff --git a/tests/diffusion/models/magi2/test_mhc_fast_path_guards.py b/tests/diffusion/models/magi2/test_mhc_fast_path_guards.py
+index b7c0ad8b5fc7f3218bd5e700ca5b2ae6db9b55ab..eedbbbb056bd949031977f20e533918a2ef7565b 100644
+--- a/tests/diffusion/models/magi2/test_mhc_fast_path_guards.py
++++ b/tests/diffusion/models/magi2/test_mhc_fast_path_guards.py
+@@ -44,7 +44,6 @@ def test_sinkhorn_epsilon_gate(epsilon, expected):
+ 
+ @pytest.fixture
+ def pre_backend(monkeypatch):
+-    # Other modules in the NPU package import the vendor extension at module load.
+     monkeypatch.setattr(layers, "npu", getattr(layers, "npu", None), raising=False)
+     with patch.dict(sys.modules):
+         sys.modules.setdefault("torch_npu", Mock())
+@@ -326,7 +325,6 @@ def test_one_invalid_sinkhorn_rank_rejects_step_on_both_ranks(tmp_path):
+ 
+ 
+ def _sinkhorn_early_exit_worker(rank, rendezvous, voting, calls, failure):
+-    # Gloo may detect a lost peer only at its collective timeout, before the parent's 45 s join deadline.
+     dist.init_process_group("gloo", init_method=rendezvous, rank=rank, world_size=2, timeout=timedelta(seconds=15))
+     group = Magi2ParallelGroup(dist.group.WORLD, 2, rank)
+     reduce = dist.all_reduce
+@@ -497,6 +495,24 @@ def test_preview_option_combinations_and_precedence(monkeypatch):
+     assert not options.mhc_pre and options.mhc_post
+ 
+ 
++def test_allgather_dlo_rejects_only_effective_pre(monkeypatch):
++    group = Magi2ParallelGroup(None, 1, 0)
++    monkeypatch.setenv("MAGI2_NPU_MHC_PRE", "1")
++    config = _settings(mhc_post=True)
++    assert _npu_options(config, group, "cpu").mhc_pre
++    with pytest.raises(ValueError, match="AllGather DLO.*MAGI2_NPU_MHC_PRE=0"):
++        _npu_options(config, group, "cpu", mmap_dlo=True)
++    config.additional_config = {"mhc_pre": "off"}
++    options = _npu_options(config, group, "cpu", mmap_dlo=True)
++    assert not options.mhc_pre and options.mhc_post
++    config.custom_pipeline_args["mhc_pre"] = True
++    with pytest.raises(ValueError, match="AllGather DLO"):
++        _npu_options(config, group, "cpu", mmap_dlo=True)
++    config.custom_pipeline_args["mhc_pre"] = "invalid"
++    with pytest.raises(ValueError, match="Invalid MAGI-2 boolean setting: mhc_pre"):
++        _npu_options(config, group, "cpu", mmap_dlo=True)
++
++
+ def test_npu_settings_are_fixed_at_startup(monkeypatch):
+     group = Magi2ParallelGroup(None, 1, 0)
+     monkeypatch.setenv("MAGI2_NPU_RMS_NORM_BF16", "1")
+@@ -554,6 +570,11 @@ def _partial_worker(rank, rendezvous, cached, submitted, second_sent):
+         _npu_options(_settings(mhc_pre="invalid" if rank else True), group, "cpu")
+     with pytest.raises(ValueError, match="agree"):
+         _npu_options(_settings(ulysses_overlap=True, ulysses_degree=rank + 1), group, "cpu")
++    with pytest.raises(ValueError, match="agree"):
++        _npu_options(_settings(mhc_pre=bool(rank)), group, "cpu", mmap_dlo=True)
++    with pytest.raises(ValueError, match="AllGather DLO"):
++        _npu_options(_settings(mhc_pre=True), group, "cpu", mmap_dlo=True)
++    assert not _npu_options(_settings(mhc_pre=False), group, "cpu", mmap_dlo=True).mhc_pre
+     opts = _npu_options(_settings(ulysses_overlap=True, sinkhorn=False), group, "cpu")
+     q = torch.ones(1, 4, 2)
+     cat = torch.cat
+diff --git a/vllm_omni/diffusion/models/magi2/layers/npu/mhc.py b/vllm_omni/diffusion/models/magi2/layers/npu/mhc.py
+index 73338f3eebb3142c53533502011aa754de328e5d..ff16631be894e255246f3b475d05f127facde691 100644
+--- a/vllm_omni/diffusion/models/magi2/layers/npu/mhc.py
++++ b/vllm_omni/diffusion/models/magi2/layers/npu/mhc.py
+@@ -262,7 +262,6 @@ class MHCHandler(NativeMHCHandler):
+         ):
+             return None
+ 
+-        # The kernel clamps entries with hc_eps. Native gating has no clamp.
+         try:
+             result = torch_npu.npu_mhc_pre(
+                 streams,
+diff --git a/vllm_omni/diffusion/models/magi2/pipeline_magi2.py b/vllm_omni/diffusion/models/magi2/pipeline_magi2.py
+index c486cce72b3ccc359378625fb887ac8caabb7965..8a9b8215ec5279d433a27a2dc2cb010337969d13 100644
+--- a/vllm_omni/diffusion/models/magi2/pipeline_magi2.py
++++ b/vllm_omni/diffusion/models/magi2/pipeline_magi2.py
+@@ -166,7 +166,9 @@ def _config_value(
+     return os.environ.get(env_key, default)
+ 
+ 
+-def _npu_options(config: OmniDiffusionConfig, group: Magi2ParallelGroup, device: str) -> Magi2NpuOptions:
++def _npu_options(
++    config: OmniDiffusionConfig, group: Magi2ParallelGroup, device: str, *, mmap_dlo: bool = False
++) -> Magi2NpuOptions:
+     """Resolve the same configuration on every participating rank before model construction."""
+ 
+     def flag(key: str, env: str) -> int:
+@@ -177,8 +179,9 @@ def _npu_options(config: OmniDiffusionConfig, group: Magi2ParallelGroup, device:
+             return 1
+         return -1
+ 
+-    # Exchange invalid values too, so a single malformed rank cannot strand peers in all_gather.
+     flags = {f.name: flag(f.name, f.metadata["env"]) for f in fields(Magi2NpuOptions)}
++    if mmap_dlo and flags["mhc_pre"] == 1:
++        flags["mhc_pre"] = -2
+     if flags["ulysses_overlap"] == 1 and config.parallel_config.ulysses_degree < 2:
+         flags["ulysses_overlap"] = -2
+     if group.world_size > 1:
+@@ -187,6 +190,11 @@ def _npu_options(config: OmniDiffusionConfig, group: Magi2ParallelGroup, device:
+         dist.all_gather(gathered, local, group=group.group)
+         if not torch.stack(gathered).eq(local).all().item():
+             raise ValueError("MAGI-2 NPU settings must agree across ranks")
++    if flags["mhc_pre"] == -2:
++        raise ValueError(
++            "MAGI-2 AllGather DLO cannot evict the mHC PRE projection cache. "
++            "Disable mhc_pre (MAGI2_NPU_MHC_PRE=0) or use resident weights."
++        )
+     if flags["ulysses_overlap"] == -2:
+         raise ValueError("MAGI-2 overlap requires ulysses_degree > 1")
+     for key, value in flags.items():
+@@ -628,7 +636,9 @@ class Magi2Pipeline(
+         )
+         replica = get_magi2_replica_group(1) if mmap_dlo else self._parallel_group
+         options = (
+-            _npu_options(od_config, replica, self.device_str) if current_omni_platform.is_npu() else Magi2NpuOptions()
++            _npu_options(od_config, replica, self.device_str, mmap_dlo=mmap_dlo)
++            if current_omni_platform.is_npu()
++            else Magi2NpuOptions()
+         )
+         model_config = replace(MAGI2_PREVIEW_CONFIG, npu=options)
+         if mmap_dlo:

@@ -2,9 +2,13 @@
 
 [PR #12347](https://github.com/vllm-project/vllm-omni/pull/12347) · [Benchmark revision](https://github.com/qwq889/vllm-omni/commit/e1c5075cbbf32192826a143fb716166df988c593) · [Flags](flags.json) · [Prompts](prompts.txt)
 
+## Performance applicability
+
+[Complete Git diff, AST check and reproduction](performance-scope/README.md) · Measurements at e1c5075cb apply to the same warmed resident configuration at 67049d47c. No new timing run.
+
 ## Preliminary model review
 
-[15 distinct videos, model scores and objective audio checks](model-review/README.md) · Visual ratings only. No human panel or listening tests. The latest code change 67049d47c is documentation only.
+[15 distinct videos, model scores and objective audio checks](model-review/README.md) · The model scored sampled frames only. The author separately reports satisfactory viewing and listening checks. No panel scores are derived from this observation. The latest code change 67049d47c is documentation only.
 
 ## Numerical and safety checks
 
