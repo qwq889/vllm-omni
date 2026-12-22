@@ -1,0 +1,82 @@
+{
+  "A": {
+    "MAGI2_ULYSSES_OVERLAP": "0",
+    "MAGI2_NPU_MHC_SINKHORN": "0",
+    "MAGI2_NPU_MHC_PRE": "0",
+    "MAGI2_NPU_RMS_NORM_BF16": "0",
+    "MAGI2_NORM_ROPE": "0",
+    "MAGI2_NPU_MHC_POST": "0"
+  },
+  "B": {
+    "MAGI2_ULYSSES_OVERLAP": "0",
+    "MAGI2_NPU_MHC_SINKHORN": "0",
+    "MAGI2_NPU_MHC_PRE": "1",
+    "MAGI2_NPU_RMS_NORM_BF16": "0",
+    "MAGI2_NORM_ROPE": "0",
+    "MAGI2_NPU_MHC_POST": "0"
+  },
+  "C": {
+    "MAGI2_ULYSSES_OVERLAP": "0",
+    "MAGI2_NPU_MHC_SINKHORN": "0",
+    "MAGI2_NPU_MHC_PRE": "0",
+    "MAGI2_NPU_RMS_NORM_BF16": "0",
+    "MAGI2_NORM_ROPE": "0",
+    "MAGI2_NPU_MHC_POST": "1"
+  },
+  "D": {
+    "MAGI2_ULYSSES_OVERLAP": "0",
+    "MAGI2_NPU_MHC_SINKHORN": "1",
+    "MAGI2_NPU_MHC_PRE": "0",
+    "MAGI2_NPU_RMS_NORM_BF16": "0",
+    "MAGI2_NORM_ROPE": "0",
+    "MAGI2_NPU_MHC_POST": "0"
+  },
+  "E": {
+    "MAGI2_ULYSSES_OVERLAP": "0",
+    "MAGI2_NPU_MHC_SINKHORN": "0",
+    "MAGI2_NPU_MHC_PRE": "0",
+    "MAGI2_NPU_RMS_NORM_BF16": "1",
+    "MAGI2_NORM_ROPE": "0",
+    "MAGI2_NPU_MHC_POST": "0"
+  },
+  "F": {
+    "MAGI2_ULYSSES_OVERLAP": "1",
+    "MAGI2_NPU_MHC_SINKHORN": "0",
+    "MAGI2_NPU_MHC_PRE": "0",
+    "MAGI2_NPU_RMS_NORM_BF16": "0",
+    "MAGI2_NORM_ROPE": "0",
+    "MAGI2_NPU_MHC_POST": "0"
+  },
+  "F2": {
+    "MAGI2_ULYSSES_OVERLAP": "1",
+    "MAGI2_NPU_MHC_SINKHORN": "0",
+    "MAGI2_NPU_MHC_PRE": "0",
+    "MAGI2_NPU_RMS_NORM_BF16": "0",
+    "MAGI2_NORM_ROPE": "0",
+    "MAGI2_NPU_MHC_POST": "0"
+  },
+  "A2": {
+    "MAGI2_ULYSSES_OVERLAP": "0",
+    "MAGI2_NPU_MHC_SINKHORN": "0",
+    "MAGI2_NPU_MHC_PRE": "0",
+    "MAGI2_NPU_RMS_NORM_BF16": "0",
+    "MAGI2_NORM_ROPE": "0",
+    "MAGI2_NPU_MHC_POST": "0"
+  },
+  "A0": {
+    "MAGI2_ULYSSES_OVERLAP": "0",
+    "MAGI2_NPU_MHC_SINKHORN": "0",
+    "MAGI2_NPU_MHC_PRE": "0",
+    "MAGI2_NPU_RMS_NORM_BF16": "0",
+    "MAGI2_NORM_ROPE": "0",
+    "MAGI2_NPU_MHC_POST": "0"
+  },
+  "G": {
+    "MAGI2_ULYSSES_OVERLAP": "1",
+    "MAGI2_NPU_MHC_SINKHORN": "1",
+    "MAGI2_NPU_MHC_PRE": "1",
+    "MAGI2_NPU_RMS_NORM_BF16": "1",
+    "MAGI2_NORM_ROPE": "0",
+    "MAGI2_NPU_MHC_POST": "1"
+  }
+}
