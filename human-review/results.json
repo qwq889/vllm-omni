@@ -1,0 +1,542 @@
+{
+  "pairs": [
+    {
+      "id": "23",
+      "scene": "city",
+      "left": "A",
+      "preference": "tie",
+      "A": [
+        4,
+        4,
+        5,
+        4,
+        5,
+        5
+      ],
+      "G": [
+        4,
+        4,
+        5,
+        5,
+        5,
+        4
+      ]
+    },
+    {
+      "id": "23",
+      "scene": "sea",
+      "left": "G",
+      "preference": "G",
+      "G": [
+        5,
+        4,
+        4,
+        5,
+        5,
+        5
+      ],
+      "A": [
+        4,
+        5,
+        4,
+        5,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "23",
+      "scene": "panda",
+      "left": "A",
+      "preference": "tie",
+      "A": [
+        4,
+        5,
+        4,
+        5,
+        5,
+        5
+      ],
+      "G": [
+        4,
+        5,
+        5,
+        4,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "56",
+      "scene": "city",
+      "left": "G",
+      "preference": "A",
+      "G": [
+        5,
+        4,
+        5,
+        4,
+        4,
+        4
+      ],
+      "A": [
+        5,
+        4,
+        5,
+        5,
+        5,
+        4
+      ]
+    },
+    {
+      "id": "56",
+      "scene": "sea",
+      "left": "A",
+      "preference": "tie",
+      "A": [
+        4,
+        4,
+        5,
+        4,
+        5,
+        4
+      ],
+      "G": [
+        4,
+        5,
+        4,
+        4,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "56",
+      "scene": "panda",
+      "left": "A",
+      "preference": "tie",
+      "A": [
+        5,
+        4,
+        4,
+        5,
+        5,
+        5
+      ],
+      "G": [
+        5,
+        5,
+        4,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "88",
+      "scene": "panda",
+      "left": "G",
+      "preference": "tie",
+      "G": [
+        4,
+        5,
+        4,
+        5,
+        5,
+        5
+      ],
+      "A": [
+        5,
+        4,
+        4,
+        5,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "88",
+      "scene": "sea",
+      "left": "A",
+      "preference": "G",
+      "A": [
+        5,
+        4,
+        4,
+        5,
+        5,
+        4
+      ],
+      "G": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        4
+      ]
+    },
+    {
+      "id": "88",
+      "scene": "city",
+      "left": "G",
+      "preference": "G",
+      "G": [
+        4,
+        5,
+        5,
+        4,
+        4,
+        5
+      ],
+      "A": [
+        5,
+        5,
+        4,
+        5,
+        4,
+        5
+      ]
+    }
+  ],
+  "corrected": {
+    "panda": {
+      "G/tie/A": [
+        0,
+        3,
+        0
+      ],
+      "Prompt and action": {
+        "A": 4.667,
+        "G": 4.333,
+        "delta": -0.333
+      },
+      "Visual structure": {
+        "A": 4.333,
+        "G": 5,
+        "delta": 0.667
+      },
+      "Motion stability": {
+        "A": 4,
+        "G": 4.333,
+        "delta": 0.333
+      },
+      "Audio naturalness": {
+        "A": 5,
+        "G": 4.667,
+        "delta": -0.333
+      },
+      "Sound-event match": {
+        "A": 4.667,
+        "G": 4.667,
+        "delta": 0.0
+      },
+      "A/V sync": {
+        "A": 5,
+        "G": 5,
+        "delta": 0
+      },
+      "Overall": {
+        "A": 4.611,
+        "G": 4.667,
+        "delta": 0.056
+      }
+    },
+    "city": {
+      "G/tie/A": [
+        1,
+        1,
+        1
+      ],
+      "Prompt and action": {
+        "A": 4.667,
+        "G": 4.333,
+        "delta": -0.333
+      },
+      "Visual structure": {
+        "A": 4.333,
+        "G": 4.333,
+        "delta": 0.0
+      },
+      "Motion stability": {
+        "A": 4.667,
+        "G": 5,
+        "delta": 0.333
+      },
+      "Audio naturalness": {
+        "A": 4.667,
+        "G": 4.333,
+        "delta": -0.333
+      },
+      "Sound-event match": {
+        "A": 4.667,
+        "G": 4.333,
+        "delta": -0.333
+      },
+      "A/V sync": {
+        "A": 4.667,
+        "G": 4.333,
+        "delta": -0.333
+      },
+      "Overall": {
+        "A": 4.611,
+        "G": 4.444,
+        "delta": -0.167
+      }
+    },
+    "sea": {
+      "G/tie/A": [
+        2,
+        1,
+        0
+      ],
+      "Prompt and action": {
+        "A": 4.333,
+        "G": 4.667,
+        "delta": 0.333
+      },
+      "Visual structure": {
+        "A": 4.333,
+        "G": 4.667,
+        "delta": 0.333
+      },
+      "Motion stability": {
+        "A": 4.333,
+        "G": 4.333,
+        "delta": 0.0
+      },
+      "Audio naturalness": {
+        "A": 4.667,
+        "G": 4.667,
+        "delta": 0.0
+      },
+      "Sound-event match": {
+        "A": 4.667,
+        "G": 5,
+        "delta": 0.333
+      },
+      "A/V sync": {
+        "A": 4.333,
+        "G": 4.667,
+        "delta": 0.333
+      },
+      "Overall": {
+        "A": 4.444,
+        "G": 4.667,
+        "delta": 0.222
+      }
+    },
+    "all": {
+      "G/tie/A": [
+        3,
+        5,
+        1
+      ],
+      "Prompt and action": {
+        "A": 4.556,
+        "G": 4.444,
+        "delta": -0.111
+      },
+      "Visual structure": {
+        "A": 4.333,
+        "G": 4.667,
+        "delta": 0.333
+      },
+      "Motion stability": {
+        "A": 4.333,
+        "G": 4.556,
+        "delta": 0.222
+      },
+      "Audio naturalness": {
+        "A": 4.778,
+        "G": 4.556,
+        "delta": -0.222
+      },
+      "Sound-event match": {
+        "A": 4.667,
+        "G": 4.667,
+        "delta": 0.0
+      },
+      "A/V sync": {
+        "A": 4.667,
+        "G": 4.667,
+        "delta": 0.0
+      },
+      "Overall": {
+        "A": 4.556,
+        "G": 4.593,
+        "delta": 0.037
+      }
+    }
+  },
+  "as_exported": {
+    "panda": {
+      "G/tie/A": [
+        0,
+        3,
+        0
+      ],
+      "Prompt and action": {
+        "A": 4.667,
+        "G": 4.333,
+        "delta": -0.333
+      },
+      "Visual structure": {
+        "A": 4.333,
+        "G": 5,
+        "delta": 0.667
+      },
+      "Motion stability": {
+        "A": 4,
+        "G": 4.333,
+        "delta": 0.333
+      },
+      "Audio naturalness": {
+        "A": 5,
+        "G": 4.667,
+        "delta": -0.333
+      },
+      "Sound-event match": {
+        "A": 4.667,
+        "G": 4.667,
+        "delta": 0.0
+      },
+      "A/V sync": {
+        "A": 5,
+        "G": 5,
+        "delta": 0
+      },
+      "Overall": {
+        "A": 4.611,
+        "G": 4.667,
+        "delta": 0.056
+      }
+    },
+    "city": {
+      "G/tie/A": [
+        1,
+        1,
+        1
+      ],
+      "Prompt and action": {
+        "A": 4.667,
+        "G": 4.333,
+        "delta": -0.333
+      },
+      "Visual structure": {
+        "A": 4.333,
+        "G": 4.333,
+        "delta": 0.0
+      },
+      "Motion stability": {
+        "A": 4.667,
+        "G": 5,
+        "delta": 0.333
+      },
+      "Audio naturalness": {
+        "A": 4.667,
+        "G": 4.333,
+        "delta": -0.333
+      },
+      "Sound-event match": {
+        "A": 4.667,
+        "G": 4.333,
+        "delta": -0.333
+      },
+      "A/V sync": {
+        "A": 4.667,
+        "G": 4.333,
+        "delta": -0.333
+      },
+      "Overall": {
+        "A": 4.611,
+        "G": 4.444,
+        "delta": -0.167
+      }
+    },
+    "sea": {
+      "G/tie/A": [
+        2,
+        1,
+        0
+      ],
+      "Prompt and action": {
+        "A": 4.333,
+        "G": 4.667,
+        "delta": 0.333
+      },
+      "Visual structure": {
+        "A": 4.333,
+        "G": 4.667,
+        "delta": 0.333
+      },
+      "Motion stability": {
+        "A": 4.333,
+        "G": 4.333,
+        "delta": 0.0
+      },
+      "Audio naturalness": {
+        "A": 4.667,
+        "G": 4.333,
+        "delta": -0.333
+      },
+      "Sound-event match": {
+        "A": 4.667,
+        "G": 5,
+        "delta": 0.333
+      },
+      "A/V sync": {
+        "A": 4.333,
+        "G": 4.667,
+        "delta": 0.333
+      },
+      "Overall": {
+        "A": 4.444,
+        "G": 4.611,
+        "delta": 0.167
+      }
+    },
+    "all": {
+      "G/tie/A": [
+        3,
+        5,
+        1
+      ],
+      "Prompt and action": {
+        "A": 4.556,
+        "G": 4.444,
+        "delta": -0.111
+      },
+      "Visual structure": {
+        "A": 4.333,
+        "G": 4.667,
+        "delta": 0.333
+      },
+      "Motion stability": {
+        "A": 4.333,
+        "G": 4.556,
+        "delta": 0.222
+      },
+      "Audio naturalness": {
+        "A": 4.778,
+        "G": 4.444,
+        "delta": -0.333
+      },
+      "Sound-event match": {
+        "A": 4.667,
+        "G": 4.667,
+        "delta": 0.0
+      },
+      "A/V sync": {
+        "A": 4.667,
+        "G": 4.667,
+        "delta": 0.0
+      },
+      "Overall": {
+        "A": 4.556,
+        "G": 4.574,
+        "delta": 0.019
+      }
+    }
+  }
+}

@@ -6,9 +6,13 @@
 
 [Complete Git diff, AST check and reproduction](performance-scope/README.md) · Measurements at e1c5075cb apply to the same warmed resident configuration at 67049d47c. No new timing run.
 
+## Human A/V review
+
+[Three anonymous submissions, correction history and paired analysis](human-review/README.md) · All on preferred 3 times, tied 5 times and all off preferred once. Corrected overall means were 4.593 vs 4.556 out of 5.
+
 ## Preliminary model review
 
-[15 distinct videos, model scores and objective audio checks](model-review/README.md) · The model scored sampled frames only. The author separately reports satisfactory viewing and listening checks. No panel scores are derived from this observation. The latest code change 67049d47c is documentation only.
+[15 distinct videos, model scores and objective audio checks](model-review/README.md) · The model scored sampled frames only. The human ratings above were collected separately. The latest code change 67049d47c is documentation only.
 
 ## Numerical and safety checks
 

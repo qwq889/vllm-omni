@@ -1,0 +1,32 @@
+{
+  "13acbfaa323d": {
+    "scene": "panda",
+    "group": "A",
+    "sha256": "258c1f32dc2284eca5c08dd10966a4b790b038b6f69615135988afeb424a74fe"
+  },
+  "245d212f87fc": {
+    "scene": "panda",
+    "group": "G",
+    "sha256": "744b21e0da5cd25753a6f9987a7186e96d30ac0496f489fa88cc13929c17c75a"
+  },
+  "ec91444f6f62": {
+    "scene": "city",
+    "group": "A",
+    "sha256": "ed5d001e95b11df3419f4a4624b9e028de23b966f107e467890018c0434042e8"
+  },
+  "a8327dac2871": {
+    "scene": "city",
+    "group": "G",
+    "sha256": "8b68164dbe80efb54efbc99fcf6b9361bbf252b219e72a2c701982f1c874dd68"
+  },
+  "910cc6f8f678": {
+    "scene": "sea",
+    "group": "A",
+    "sha256": "6f06d26155acd0dcdb421eb18cd3ac8ede55a09265e4f462f44243177a750d1b"
+  },
+  "31656fbad124": {
+    "scene": "sea",
+    "group": "G",
+    "sha256": "8e784ba935443639e438d4803668d0c34b40a2f51455461956a9f5e68fbd6c3a"
+  }
+}
