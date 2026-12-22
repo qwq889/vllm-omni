@@ -1,0 +1,21 @@
+{
+  "code": "38334762bbcacbe1db8f74d2aa5ab2ea11cefe55",
+  "parent": "5b683d2a94da2b27910c659921b5a4adc6211a35",
+  "tested_git_diff_sha256": "e5473b5ac523da3cbc2574489a62c8288d3cdafb5c49215ee1228d6a52cc0709",
+  "benchmark": "e1c5075cbbf32192826a143fb716166df988c593",
+  "video_sha256": "744b21e0da5cd25753a6f9987a7186e96d30ac0496f489fa88cc13929c17c75a",
+  "accuracy_devices": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "rounding_devices": [
+    0,
+    2,
+    4,
+    5
+  ],
+  "seed": 42,
+  "steps": 100
+}
