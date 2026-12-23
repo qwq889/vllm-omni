@@ -1,10 +1,14 @@
-# MAGI-2 Preview · Ascend 950DT · 2026-12-22
+# MAGI-2 Preview · Ascend 950DT · 2026-12-23
 
 [PR #12347](https://github.com/vllm-project/vllm-omni/pull/12347) · [Benchmark revision](https://github.com/qwq889/vllm-omni/commit/e1c5075cbbf32192826a143fb716166df988c593) · [Flags](flags.json) · [Prompts](prompts.txt)
 
+## Startup and operator checks · 573ece293
+
+[AllGather DLO configuration checks, single-NPU PRE/POST parity, logs and verification](validation-573ece293/README.md)
+
 ## Performance applicability
 
-[Complete Git diff, AST check and reproduction](performance-scope/README.md) · Measurements at e1c5075cb apply to the same warmed resident configuration at 67049d47c. No new timing run.
+[Complete Git diff, AST check and reproduction](performance-scope/README.md) · Measurements at e1c5075cb apply to the same warmed resident configuration at 573ece293. No new timing run.
 
 ## Human A/V review
 
@@ -12,7 +16,7 @@
 
 ## Preliminary model review
 
-[15 distinct videos, model scores and objective audio checks](model-review/README.md) · The model scored sampled frames only. The human ratings above were collected separately. The latest code change 67049d47c is documentation only.
+[15 distinct videos, model scores and objective audio checks](model-review/README.md) · The model scored sampled frames only. The human ratings above were collected separately.
 
 ## Numerical and safety checks
 

@@ -8,7 +8,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 BASE = "e1c5075cbbf32192826a143fb716166df988c593"
-HEAD = "67049d47c7dce5f21305cd2e124219157497eea5"
+HEAD = "573ece2932d7ecb35809d93aabdbf3f536552ceb"
 ROOT = "vllm_omni/diffusion/models/magi2/"
 MHC, PIPE = ROOT + "layers/npu/mhc.py", ROOT + "pipeline_magi2.py"
 REPO = sys.argv[1]
@@ -36,6 +36,18 @@ def compare(path):
     check(old.keys() == new.keys(), path)
     changes = sorted(k for k in old if ast.dump(old[k]) != ast.dump(new[k]))
     check(changes == (["Magi2Pipeline.__init__", "module._npu_options"] if path == PIPE else []), path)
+    if path == PIPE:
+        init = new["Magi2Pipeline.__init__"]
+        startup = next(n for n in init.body if isinstance(n, ast.Assign)
+                       and ast.unparse(n.targets[0]) == "startup_group")
+        check(ast.unparse(startup.value) == "get_magi2_replica_group(1) if mmap_dlo else self._parallel_group",
+              "resident startup group")
+        check([ast.unparse(n.value) for n in ast.walk(init)
+               if isinstance(n, ast.keyword) and n.arg == "sinkhorn_group"] == ["self._parallel_group"],
+              "sampler group")
+        guards = {ast.unparse(n.test) for n in new["module._npu_options"].body if isinstance(n, ast.If)}
+        for option in ("mhc_pre", "sinkhorn"):
+            check(f"mmap_dlo and flags['{option}'] == 1" in guards, option)
     # Restore just these two definitions to check the entire remaining module AST.
     if path == PIPE:
         for owner in [trees[1]] + [n for n in trees[1].body if isinstance(n, ast.ClassDef)]:
@@ -49,6 +61,7 @@ def compare(path):
 
 files = git("diff", "--no-renames", "--name-only", BASE, HEAD).decode().splitlines()
 check(set(files) == {MHC, PIPE, "recipes/SandAI/MAGI-2-preview-NPU.md",
+                     "tests/diffusion/models/magi2/test_npu_layers.py",
                      "tests/diffusion/models/magi2/test_mhc_fast_path_guards.py"}, "changed files")
 patch = git("diff", "--full-index", "--binary", "--no-ext-diff", "--no-textconv",
             "--no-renames", "--no-color", "--diff-algorithm=myers", "--indent-heuristic",

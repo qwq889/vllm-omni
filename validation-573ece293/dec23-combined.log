@@ -1,0 +1,10 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.12, pytest-9.2.0, pluggy-1.7.0
+rootdir: <test-env>
+configfile: empty.ini
+plugins: platformdirs-4.16.0, cov-7.1.0, mock-3.17.0
+collected 46 items
+
+..\magi2-local-env ..............................................        [100%]
+
+================== 46 passed, 3 warnings in 83.36s (0:01:23) ==================

@@ -1,13 +1,14 @@
 {
   "benchmark": "e1c5075cbbf32192826a143fb716166df988c593",
-  "compared_head": "67049d47c7dce5f21305cd2e124219157497eea5",
+  "compared_head": "573ece2932d7ecb35809d93aabdbf3f536552ceb",
   "files": [
     "recipes/SandAI/MAGI-2-preview-NPU.md",
     "tests/diffusion/models/magi2/test_mhc_fast_path_guards.py",
+    "tests/diffusion/models/magi2/test_npu_layers.py",
     "vllm_omni/diffusion/models/magi2/layers/npu/mhc.py",
     "vllm_omni/diffusion/models/magi2/pipeline_magi2.py"
   ],
-  "patch_sha256": "0c90ddc7998c5ca16f50bde35b85969d7379417ac5c10d1d6ff9b71772caa82e",
+  "patch_sha256": "000c847a19976a207645c6588f6efb59819ebd89819942338d76d0d28273e51c",
   "production": {
     "vllm_omni/diffusion/models/magi2/layers/npu/mhc.py": {
       "functions": 13,

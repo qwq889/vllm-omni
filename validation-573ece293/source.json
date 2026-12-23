@@ -1,0 +1,11 @@
+{
+  "commit": "573ece2932d7ecb35809d93aabdbf3f536552ceb",
+  "sha256": {
+    "tests/diffusion/models/magi2/test_npu_layers.py": "b7a3b8615d894477622a88b2bcf26f558350358636abc2528f00d0b8309cd240",
+    "tests/diffusion/models/magi2/test_mhc_fast_path_guards.py": "20d140bc1d9672ed4e6cc19c48ba5dab410512899d834c27282b33805d863450",
+    "vllm_omni/diffusion/models/magi2/pipeline_magi2.py": "d8328b64109c486ea1e8205507fefac7720ad01dc237ba966d4ae6b3fd565b71",
+    "vllm_omni/diffusion/models/magi2/layers/npu/mhc.py": "d563e08cf92739a9671dbe09f47362833f82026c3a6b9607409748febf6f354c",
+    "vllm_omni/diffusion/models/magi2/layers/native/mhc.py": "50721d4feb41999b96cb5633d1fa45363467c605d8b2d57673d830634f00d916",
+    "vllm_omni/diffusion/layers/mhc.py": "86fc905bbef62c4dc50e21cf5bf828fed4145728b72f50538aa60db5d1a1da6f"
+  }
+}
