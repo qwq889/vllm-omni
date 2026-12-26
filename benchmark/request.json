@@ -1,0 +1,12 @@
+{
+  "prompt": "A panda drinking coffee in a cafe in Paris, animated style",
+  "seconds": 10,
+  "size": "448x256",
+  "num_frames": 125,
+  "fps": 12.5,
+  "num_inference_steps": 100,
+  "seed": 42,
+  "extra_params": {
+    "resolution": "272p"
+  }
+}

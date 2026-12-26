@@ -1,0 +1,8 @@
+{
+  "pr": 12347,
+  "repository": "qwq889/vllm-omni",
+  "tested": "68cca87ad4db7ade6ab9d992041ae8bb5bc457cc",
+  "pr_head": "3fc5f5925aed66203f69817b2bd364546b20b9d9",
+  "identical_tree": "59d4ba4a9b4d2a9aae295e88969eadebb95fa9ac",
+  "base_of_tested_commit": "23919002ff104b120b89cba72d9dcf086ebf9088"
+}

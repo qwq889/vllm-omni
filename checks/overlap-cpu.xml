@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="pytest" errors="0" failures="0" skipped="0" tests="14" time="212.552">
+  <testcase classname="tests.diffusion.models.magi2.test_npu_overlap" name="test_npu_options_at_startup" time="0.003" />
+  <testcase classname="tests.diffusion.models.magi2.test_npu_overlap" name="test_overlap_flag_selects_two_chunks_and_validates_once[None]" time="0.025" />
+  <testcase classname="tests.diffusion.models.magi2.test_npu_overlap" name="test_overlap_flag_selects_two_chunks_and_validates_once[0]" time="0.002" />
+  <testcase classname="tests.diffusion.models.magi2.test_npu_overlap" name="test_overlap_flag_selects_two_chunks_and_validates_once[1]" time="0.012" />
+  <testcase classname="tests.diffusion.models.magi2.test_npu_overlap" name="test_ccu_one_rank_setup_failure" time="23.002" />
+  <testcase classname="tests.diffusion.models.magi2.test_npu_overlap" name="test_overlap_reference_failure_retries[True]" time="0.011" />
+  <testcase classname="tests.diffusion.models.magi2.test_npu_overlap" name="test_overlap_reference_failure_retries[False]" time="0.002" />
+  <testcase classname="tests.diffusion.models.magi2.test_npu_overlap" name="test_distributed_overlap_validation[exchange]" time="22.247" />
+  <testcase classname="tests.diffusion.models.magi2.test_npu_overlap" name="test_distributed_overlap_validation[reference]" time="20.981" />
+  <testcase classname="tests.diffusion.models.magi2.test_npu_overlap" name="test_distributed_overlap_validation[vote]" time="17.174" />
+  <testcase classname="tests.diffusion.models.magi2.test_npu_overlap" name="test_distributed_overlap_validation[mismatch]" time="17.275" />
+  <testcase classname="tests.diffusion.models.magi2.test_npu_overlap" name="test_overlap_preserves_uneven_splits_and_sink_heads" time="21.174" />
+  <testcase classname="tests.diffusion.models.magi2.test_npu_overlap" name="test_partial_exchange_retires_worker[False]" time="16.733" />
+  <testcase classname="tests.diffusion.models.magi2.test_npu_overlap" name="test_partial_exchange_retires_worker[True]" time="17.751" />
+</testsuite>
