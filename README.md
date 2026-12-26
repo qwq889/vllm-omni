@@ -13,6 +13,7 @@
 | Output accuracy | All 34 MP4s matched the first baseline file byte for byte, including audio, for this prompt and seed. | [SHA-256 manifest](videos/manifest.csv) |
 | Original videos | 25 timed requests, 4 profiling runs and 5 warm-ups across A–D | [A–D videos](videos/README.md) |
 | Regression tests | 14/14 CPU tests passed, including two-rank Gloo failure cases. | [JUnit report](checks/overlap-cpu.xml) |
+| pre-commit | All 9 changed files on Windows · 21 hooks passed, 8 had no matching files, 0 failed | [Hook log](checks/pre-commit/pre-commit.log) · [File list and run details](checks/pre-commit/run.json) |
 | Reproducibility | Tested commit 68cca87ad and PR head 3fc5f5925 have identical Git trees. | [Tree IDs](checks/revisions.json) · [Reproduction steps](benchmark/README.md) · [Verifier](verify.py) |
 
 ## Both off vs. both on
@@ -36,6 +37,8 @@ The [panda request](benchmark/request.json) used seed 42, 448 × 256, 125 frames
 - **Profiling.** Separate runs on cards 1–4 used an 11-step warm-up per group. We captured steps 41–50 of one 100-step request per group on all four ranks. Each rank executed 80 eligible RMSNorm calls and 40 Attention calls per step. In C, the first FlashAttention kernel overlapped 11.73 ms of the second QKV exchange, covering 25.39% of all Attention communication time.
 - **Regression tests.** Run `python -m pytest -q --noconftest -o addopts= tests/diffusion/models/magi2/test_npu_overlap.py` from the tested checkout with its dependencies. The XML covers this targeted suite and omits host and timestamp metadata.
 
+- **Pre-commit.** On Windows, pre-commit 4.7.0 checked the nine files in the PR diff using a clean checkout of `68cca87ad`. The checkout had the same Git tree as the PR head. No hooks were explicitly skipped. The command exited with code 0 and left the working tree clean. To repeat the file-scoped check, run `python -m pre_commit run --color never --files $(git diff --name-only 23919002f 68cca87ad)` in that source checkout with both commits available. This run did not cover the full repository.
+
 ## Verify this snapshot
 
 Use a clean checkout with Python 3.11 and Git. No model or accelerator is needed to check the recorded results.
@@ -46,6 +49,6 @@ cd magi2-evidence
 python3 verify.py
 ```
 
-The verifier checks the file digests, recomputes the timing and profiling summaries, verifies each recorded video and reads the test XML. Git can store identical video paths as one blob. To check one video, download the MP4 from the comparison table and compare its SHA-256 with the manifest in the evidence index. Each MP4 is a complete file.
+The verifier checks the file digests, recomputes the timing and profiling summaries, verifies each recorded video and reads the test XML. It also checks the pre-commit log against the run record and compares the Git revisions and tree IDs. Git can store identical video paths as one blob. To check one video, download the MP4 from the comparison table and compare its SHA-256 with the manifest in the evidence index. Each MP4 is a complete file.
 
 The request environment used `HCCL_CONNECT_TIMEOUT=600` and `HCCL_EXEC_TIMEOUT=600`. An earlier cold-start attempt outside the timed batches hit a 120-second HCCL timeout while the output rank staged text-encoder weights. The reruns also changed devices, so the timing data cannot isolate the cause of that failure.

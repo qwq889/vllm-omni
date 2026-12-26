@@ -1,0 +1,26 @@
+{
+  "pr_head": "3fc5f5925aed66203f69817b2bd364546b20b9d9",
+  "source_commit": "68cca87ad4db7ade6ab9d992041ae8bb5bc457cc",
+  "tree": "59d4ba4a9b4d2a9aae295e88969eadebb95fa9ac",
+  "merge_base": "23919002ff104b120b89cba72d9dcf086ebf9088",
+  "platform": "win32",
+  "version": "pre-commit 4.7.0",
+  "files": [
+    "recipes/SandAI/MAGI-2-preview-NPU.md",
+    "tests/diffusion/models/magi2/test_npu_layers.py",
+    "tests/diffusion/models/magi2/test_npu_overlap.py",
+    "vllm_omni/config/environment_variable_inventory.py",
+    "vllm_omni/diffusion/models/magi2/attention.py",
+    "vllm_omni/diffusion/models/magi2/configuration_magi2.py",
+    "vllm_omni/diffusion/models/magi2/layers/npu/normalization.py",
+    "vllm_omni/diffusion/models/magi2/modeling_magi2.py",
+    "vllm_omni/diffusion/models/magi2/pipeline_magi2.py"
+  ],
+  "timestamp": "2026-12-26T02:50:43.874988+00:00",
+  "explicit_skip": false,
+  "exit_code": 0,
+  "passed": 21,
+  "skipped": 8,
+  "failed": 0,
+  "status": ""
+}
