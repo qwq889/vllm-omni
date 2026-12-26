@@ -1,5 +1,9 @@
 # Original MAGI-2 Preview outputs
 
+![A, both off, beside D, BF16 RMSNorm and Ulysses overlap](A-vs-D.gif)
+
+The silent, looping preview above pairs the first measured requests from A and D at 12.5 fps for 10 seconds. The GIF uses a reduced color palette. Compare the MP4 files themselves for byte equality or to hear the audio.
+
 These paths contain the unmodified MP4 returned for each request. [Manifest](manifest.csv) lists the size and SHA-256 for each file. Git stores identical content only once.
 
 | Group | Timed examples | Separate profile |
